@@ -1,0 +1,27 @@
+import { Routes, Route } from 'react-router-dom';
+import Layout from './components/Layout';
+import Home from './pages/Home';
+import Editor from './pages/Editor';
+import Blocks from './pages/Blocks';
+import Logseq from './pages/Logseq';
+import Graph from './pages/Graph';
+import Readwise from './pages/Readwise';
+import AI from './pages/AI';
+
+function App() {
+  return (
+    <Layout>
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/editor" element={<Editor />} />
+        <Route path="/blocks" element={<Blocks />} />
+        <Route path="/logseq" element={<Logseq />} />
+        <Route path="/graph" element={<Graph />} />
+        <Route path="/readwise" element={<Readwise />} />
+        <Route path="/ai" element={<AI />} />
+      </Routes>
+    </Layout>
+  );
+}
+
+export default App;
