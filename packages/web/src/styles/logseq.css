@@ -1,0 +1,80 @@
+/**
+ * Logseq风格专用样式 - stitchUIUX设计
+ */
+
+/* Material Symbols 图标 */
+.material-symbols-outlined {
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
+
+/* 块子弹点Hover效果 - stitchUIUX设计 */
+.block-bullet:hover .bullet-dot {
+  background-color: #19e65e !important;
+}
+
+/* 缩进引导线 - stitchUIUX设计 */
+.indent-guide {
+  position: absolute;
+  left: 7px;
+  top: 24px;
+  bottom: -8px;
+  width: 1px;
+  background-color: #29382e;
+}
+
+/* 内部链接样式 - stitchUIUX设计（绿色品牌色） */
+.logseq-internal-link,
+.page-link {
+  color: #19e65e;
+  text-decoration: none;
+  cursor: pointer;
+  padding: 0 2px;
+  border-radius: 2px;
+  background: rgba(25, 230, 94, 0.1);
+  border: 1px solid rgba(25, 230, 94, 0.3);
+  transition: all 0.2s;
+}
+
+.logseq-internal-link:hover,
+.page-link:hover {
+  background: rgba(25, 230, 94, 0.2);
+  border-color: rgba(25, 230, 94, 0.5);
+}
+
+/* 标签样式 - stitchUIUX设计 */
+.logseq-tag {
+  color: #19e65e;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.logseq-tag:hover {
+  text-decoration: underline;
+}
+
+/* 块引用样式 - stitchUIUX设计 */
+.logseq-block-ref,
+.block-ref {
+  color: #19e65e;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.logseq-block-ref:hover,
+.block-ref:hover {
+  text-decoration: underline;
+}
+
+/* 滚动条样式 - stitchUIUX设计 */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #29382e;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}

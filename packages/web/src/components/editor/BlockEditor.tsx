@@ -11,7 +11,6 @@ interface BlockEditorProps {
 export default function BlockEditor({
   content,
   onChange,
-  placeholder = '开始输入...',
 }: BlockEditorProps) {
   const editor = useEditor({
     extensions: [StarterKit],

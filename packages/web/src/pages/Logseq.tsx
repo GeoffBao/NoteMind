@@ -1,35 +1,76 @@
 import { useState, useEffect } from 'react';
-import { Page, Block, createBlock } from '@notemind/shared';
-import PageList from '@/components/logseq/PageList';
-import PageEditor from '@/components/logseq/PageEditor';
-import { Button } from '@/components/ui/button';
-import { Search } from 'lucide-react';
+import { Page, Block, Link, createBlock } from '@notemind/shared';
+import LogseqSidebar from '@/components/logseq/LogseqSidebar';
+import LogseqHeader from '@/components/logseq/LogseqHeader';
+import LogseqContent from '@/components/logseq/LogseqContent';
+import LogseqReferences from '@/components/logseq/LogseqReferences';
 
 export default function Logseq() {
   const [pages, setPages] = useState<Page[]>([]);
   const [selectedPageId, setSelectedPageId] = useState<string | null>(null);
   const [blocks, setBlocks] = useState<Block[]>([]);
-  const [searchQuery, setSearchQuery] = useState('');
+  const [links, setLinks] = useState<Link[]>([]);
 
-  // 初始化示例数据
+  // 初始化示例数据 - 根据stitchUIUX设计稿
   useEffect(() => {
-    const defaultPage: Page = {
-      id: 'page-1',
-      title: '欢迎',
-      slug: 'welcome',
-      createdAt: new Date(),
-      updatedAt: new Date(),
+    const today = new Date();
+    const todayPage: Page = {
+      id: 'page-today',
+      title: 'Tuesday, Oct 24th, 2023',
+      slug: 'oct-24-2023',
+      createdAt: today,
+      updatedAt: today,
     };
-    setPages([defaultPage]);
-    setSelectedPageId(defaultPage.id);
 
-    const defaultBlock: Block = {
-      ...createBlock('这是一个示例块。你可以使用 [[页面链接]] 和 ((块引用))。', 'paragraph', null, defaultPage.id),
-      id: 'block-1',
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    };
-    setBlocks([defaultBlock]);
+    setPages([todayPage]);
+    setSelectedPageId(todayPage.id);
+
+    // 创建符合stitchUIUX设计稿的内容
+    const todayBlocks: Block[] = [
+      {
+        ...createBlock('Review morning standup notes from yesterday', 'paragraph', null, todayPage.id),
+        id: 'block-1',
+        createdAt: today,
+        updatedAt: today,
+        order: 0,
+        content: '☑ Review morning standup notes from yesterday',
+      },
+      {
+        ...createBlock('Finalizing the core architecture for [[Project Alpha]] after discussing with the design team.', 'paragraph', null, todayPage.id),
+        id: 'block-2',
+        createdAt: today,
+        updatedAt: today,
+        order: 1,
+      },
+      {
+        ...createBlock('We need to ensure the graph view scales to 10k+ nodes without lag.', 'paragraph', 'block-2', todayPage.id),
+        id: 'block-3',
+        createdAt: today,
+        updatedAt: today,
+        order: 0,
+      },
+      {
+        ...createBlock('Task: Schedule follow-up with backend engineers next Monday.', 'paragraph', 'block-2', todayPage.id),
+        id: 'block-4',
+        createdAt: today,
+        updatedAt: today,
+        order: 1,
+      },
+    ];
+
+    setBlocks(todayBlocks);
+    
+    // 模拟链接数据
+    setLinks([
+      {
+        id: 'link-1',
+        sourceId: 'block-2',
+        targetId: 'page-project-alpha',
+        sourceType: 'block',
+        targetType: 'page',
+        createdAt: today,
+      },
+    ]);
   }, []);
 
   const selectedPage = pages.find((p) => p.id === selectedPageId);
@@ -50,7 +91,7 @@ export default function Logseq() {
   };
 
   const handleSelectPage = (pageId: string) => {
-    setSelectedPageId(pageId);
+    setSelectedPageId(pageId || null);
   };
 
   const handleUpdatePage = (pageId: string, updates: Partial<Page>) => {
@@ -61,7 +102,7 @@ export default function Logseq() {
 
   const handleCreateBlock = (pageId: string, parentId?: string | null) => {
     const newBlock: Block = {
-      ...createBlock('新块', 'paragraph', parentId || null, pageId),
+      ...createBlock('', 'paragraph', parentId || null, pageId),
       id: `block-${Date.now()}`,
       createdAt: new Date(),
       updatedAt: new Date(),
@@ -81,50 +122,45 @@ export default function Logseq() {
     setBlocks(blocks.filter((b) => b.id !== blockId));
   };
 
-  const filteredPages = pages.filter((page) =>
-    page.title.toLowerCase().includes(searchQuery.toLowerCase())
-  );
-
   return (
-    <div className="h-screen flex flex-col">
-      <div className="border-b p-4">
-        <div className="flex items-center gap-4">
-          <h1 className="text-2xl font-bold">Logseq 风格编辑器</h1>
-          <div className="flex-1 max-w-md">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <input
-                type="text"
-                placeholder="搜索页面..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border rounded-md bg-background"
-              />
-            </div>
-          </div>
-        </div>
-      </div>
+    <div className="h-screen flex flex-col bg-white dark:bg-[#0a0c0a] overflow-hidden">
+      <LogseqHeader
+        breadcrumbs={[
+          { label: 'Journals', href: '#' },
+          { label: selectedPage?.title || 'Untitled' },
+        ]}
+      />
 
       <div className="flex-1 flex overflow-hidden">
-        <PageList
-          pages={filteredPages}
+        <LogseqSidebar
+          pages={pages}
           selectedPageId={selectedPageId || undefined}
           onSelectPage={handleSelectPage}
           onCreatePage={handleCreatePage}
         />
 
         {selectedPage ? (
-          <PageEditor
-            page={selectedPage}
-            blocks={pageBlocks}
-            onUpdatePage={handleUpdatePage}
-            onUpdateBlock={handleUpdateBlock}
-            onCreateBlock={handleCreateBlock}
-            onDeleteBlock={handleDeleteBlock}
-          />
+          <>
+            <LogseqContent
+              page={selectedPage}
+              blocks={pageBlocks}
+              onUpdatePage={handleUpdatePage}
+              onCreateBlock={handleCreateBlock}
+              onUpdateBlock={handleUpdateBlock}
+              onDeleteBlock={handleDeleteBlock}
+            />
+            <LogseqReferences
+              page={selectedPage}
+              links={links}
+              onNavigate={handleSelectPage}
+            />
+          </>
         ) : (
-          <div className="flex-1 flex items-center justify-center text-muted-foreground">
-            选择一个页面开始编辑
+          <div className="flex-1 flex items-center justify-center text-slate-500 dark:text-[#9db8a6] bg-white dark:bg-[#0a0c0a]">
+            <div className="text-center">
+              <p className="text-base mb-2">选择一个页面开始编辑</p>
+              <p className="text-sm">或创建一个新页面</p>
+            </div>
           </div>
         )}
       </div>

@@ -21,5 +21,7 @@
     }
   },
   "include": ["src"],
-  "references": [{ "path": "../shared" }]
+  "exclude": ["src/**/*.test.ts", "src/**/*.test.tsx", "src/test"],
+  "references": [{ "path": "../shared" }],
+  "skipLibCheck": true
 }

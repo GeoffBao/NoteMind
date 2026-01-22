@@ -75,7 +75,7 @@ export function parseMarkdown(text: string): ParsedMarkdown {
 }
 
 /**
- * 将页面链接转换为HTML
+ * 将页面链接转换为HTML（stitchUIUX设计 - 绿色品牌色）
  */
 export function renderPageLinks(text: string): string {
   const links = parsePageLinks(text);
@@ -84,7 +84,7 @@ export function renderPageLinks(text: string): string {
   // 从后往前替换，避免索引偏移
   for (let i = links.length - 1; i >= 0; i--) {
     const link = links[i];
-    const replacement = `<a href="/page/${link.pageSlug}" class="page-link" data-slug="${link.pageSlug}">${link.text}</a>`;
+    const replacement = `<a href="/logseq?page=${link.pageSlug}" class="px-1 py-0.5 rounded bg-primary/20 text-primary font-semibold border border-primary/30 hover:bg-primary/30 transition-all page-link" data-slug="${link.pageSlug}">${link.text}</a>`;
     result = result.slice(0, link.start) + replacement + result.slice(link.end);
   }
 
@@ -92,7 +92,7 @@ export function renderPageLinks(text: string): string {
 }
 
 /**
- * 将块引用转换为HTML
+ * 将块引用转换为HTML（stitchUIUX设计 - 绿色品牌色）
  */
 export function renderBlockRefs(text: string): string {
   const refs = parseBlockRefs(text);
@@ -101,7 +101,7 @@ export function renderBlockRefs(text: string): string {
   // 从后往前替换
   for (let i = refs.length - 1; i >= 0; i--) {
     const ref = refs[i];
-    const replacement = `<span class="block-ref" data-block-id="${ref.blockId}">${ref.text || ref.blockId}</span>`;
+    const replacement = `<span class="text-primary hover:underline cursor-pointer block-ref" data-block-id="${ref.blockId}">${ref.text || ref.blockId}</span>`;
     result = result.slice(0, ref.start) + replacement + result.slice(ref.end);
   }
 

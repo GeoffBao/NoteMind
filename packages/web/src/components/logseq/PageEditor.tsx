@@ -1,14 +1,10 @@
-import { Page, Block } from '@notemind/shared';
-import { useState } from 'react';
-import DualModeEditor from '@/components/editor/DualModeEditor';
+import { Page, Block, buildBlockTree } from '@notemind/shared';
 import BlockList from '@/components/blocks/BlockList';
-import { buildBlockTree } from '@notemind/shared';
 
 interface PageEditorProps {
   page: Page;
   blocks: Block[];
   onUpdatePage: (pageId: string, updates: Partial<Page>) => void;
-  onUpdateBlock: (blockId: string, updates: Partial<Block>) => void;
   onCreateBlock: (pageId: string, parentId?: string | null) => void;
   onDeleteBlock: (blockId: string) => void;
 }
@@ -17,11 +13,9 @@ export default function PageEditor({
   page,
   blocks,
   onUpdatePage,
-  onUpdateBlock,
   onCreateBlock,
   onDeleteBlock,
 }: PageEditorProps) {
-  const [editingBlockId, setEditingBlockId] = useState<string | null>(null);
   const blockTree = buildBlockTree(blocks);
 
   return (

@@ -8,17 +8,27 @@
   ],
   "scripts": {
     "dev": "pnpm --filter web dev",
+    "dev:npm": "cd packages/web && npm run dev",
     "build": "pnpm -r build",
+    "build:npm": "cd packages/web && npm run build",
     "type-check": "pnpm -r type-check",
-    "lint": "pnpm -r lint"
+    "lint": "pnpm -r lint",
+    "test": "pnpm -r test",
+    "test:ui": "pnpm --filter web test:ui",
+    "test:coverage": "pnpm -r test:coverage",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
+    "test:all": "pnpm test && pnpm test:e2e",
+    "setup:npm": "bash scripts/setup-npm.sh",
+    "postinstall": "echo '如果使用 npm，请运行: npm run setup:npm'"
   },
   "devDependencies": {
+    "@playwright/test": "^1.40.1",
     "@types/node": "^20.10.0",
     "typescript": "^5.3.3"
   },
   "packageManager": "pnpm@8.12.0",
   "engines": {
-    "node": ">=18.0.0",
-    "pnpm": ">=8.0.0"
+    "node": ">=18.0.0"
   }
 }

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { BlockTree, buildBlockTree, createBlock } from '@notemind/shared';
+import { BlockTree, createBlock } from '@notemind/shared';
 import BlockList from '@/components/blocks/BlockList';
 import { Button } from '@/components/ui/button';
 import { Plus } from 'lucide-react';

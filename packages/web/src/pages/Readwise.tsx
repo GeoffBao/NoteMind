@@ -15,8 +15,8 @@ interface RSSFeed {
 }
 
 export default function Readwise() {
-  const [readLater, setReadLater] = useState<ReadLaterItem[]>([]);
-  const [feeds, setFeeds] = useState<RSSFeed[]>([]);
+  const [readLater] = useState<ReadLaterItem[]>([]);
+  const [feeds] = useState<RSSFeed[]>([]);
   const [activeTab, setActiveTab] = useState<'library' | 'feed' | 'readlater'>('library');
 
   return (

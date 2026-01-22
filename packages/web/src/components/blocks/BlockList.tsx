@@ -18,7 +18,6 @@ export default function BlockList({
   onMove,
 }: BlockListProps) {
   const [draggedBlockId, setDraggedBlockId] = useState<string | null>(null);
-  const [dragOverBlockId, setDragOverBlockId] = useState<string | null>(null);
 
   const handleDragStart = (blockId: string) => {
     setDraggedBlockId(blockId);

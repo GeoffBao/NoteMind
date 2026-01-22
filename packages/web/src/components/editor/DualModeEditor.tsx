@@ -95,7 +95,7 @@ export default function DualModeEditor({
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <Tabs value={currentMode} onValueChange={handleModeChange}>
+        <Tabs value={currentMode} onValueChange={(v) => handleModeChange(v as 'block' | 'markdown')}>
           <TabsList>
             <TabsTrigger value="block" className="flex items-center gap-2">
               <FileText className="h-4 w-4" />

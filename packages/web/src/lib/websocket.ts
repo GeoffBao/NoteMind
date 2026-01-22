@@ -4,11 +4,12 @@
  */
 
 export interface SyncMessage {
-  type: 'register' | 'sync' | 'ping' | 'pong' | 'sync_ack' | 'error';
+  type: 'register' | 'sync' | 'ping' | 'pong' | 'sync_ack' | 'error' | 'registered';
   deviceId?: string;
   operations?: any[];
   count?: number;
   message?: string;
+  lastSyncTime?: number;
 }
 
 export class SyncClient {
