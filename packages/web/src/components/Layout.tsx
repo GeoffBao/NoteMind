@@ -22,10 +22,12 @@ export default function Layout({ children }: LayoutProps) {
   const isLogseq = location.pathname === '/logseq';
   const isLibrary = location.pathname === '/library';
   const isDailyReview = location.pathname === '/daily-review';
+  const isBoard = location.pathname.startsWith('/board/');
+  const isJournals = location.pathname.startsWith('/journals');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   // 这些页面使用全屏布局，不需要主Layout
-  if (isLogseq || isLibrary || isDailyReview) {
+  if (isLogseq || isLibrary || isDailyReview || isBoard || isJournals) {
     return <>{children}</>;
   }
 
@@ -33,10 +35,11 @@ export default function Layout({ children }: LayoutProps) {
   const coreNavItems = [
     { path: '/', label: '首页', icon: Home, shortcut: '⌘H' },
     { path: '/library', label: 'Library', icon: BookOpen, shortcut: '⌘L' },
+    { path: '/journals', label: 'Journals', icon: Calendar, shortcut: '⌘J' },
     { path: '/daily-review', label: 'Daily Review', icon: Calendar, shortcut: '⌘D' },
-    { path: '/logseq', label: 'Logseq', icon: FileText, shortcut: '⌘J' },
+    { path: '/logseq', label: 'Logseq', icon: FileText, shortcut: '⌘K' },
     { path: '/graph', label: '图谱', icon: Network, shortcut: '⌘G' },
-    { path: '/ai', label: 'AI', icon: Sparkles, shortcut: '⌘K' },
+    { path: '/ai', label: 'AI', icon: Sparkles, shortcut: '⌘A' },
   ];
 
   // 次要功能 - 可折叠

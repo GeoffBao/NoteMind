@@ -1,4 +1,4 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import {
   FileText,
@@ -8,31 +8,45 @@ import {
   Calendar,
   StickyNote,
   Zap,
-  Layout,
-  Mic,
   Image as ImageIcon,
   Database,
   Settings,
-  Clock,
-  CheckCircle2,
   Plus,
   Search,
   MoreVertical,
   Sparkles as SparklesIcon,
+  Edit,
+  Star,
+  Archive,
+  Trash2,
 } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { cn } from '@/lib/utils';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+
+interface NoteThumbnail {
+  id: string;
+  type: 'image' | 'text' | 'link';
+  content: string; // URL for image, text for text/link
+  title?: string;
+}
 
 interface Board {
   id: string;
   title: string;
-  description?: string;
   icon: React.ComponentType<{ className?: string }>;
+  iconColor?: string; // 图标颜色，YouMind风格
   href: string;
   status: 'ready' | 'incubating' | 'planned';
   badge?: string;
   timeAgo?: string;
-  preview?: string;
+  notes: NoteThumbnail[]; // 保存的notes，用于显示缩略图
 }
 
 interface RecentBoard {
@@ -40,158 +54,182 @@ interface RecentBoard {
   title: string;
   timeAgo: string;
   href: string;
-  preview?: string;
+  notes?: NoteThumbnail[];
 }
 
 export default function Home() {
-  const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<'active' | 'archived'>('active');
   const [recentBoards, setRecentBoards] = useState<RecentBoard[]>([]);
+  const [openMenuId, setOpenMenuId] = useState<string | null>(null);
 
-  // 主要功能模块（Boards）
+  // 用户创建的知识领域Boards（SN(A)CK系统）- YouMind风格
   const boards: Board[] = [
     {
-      id: 'library',
-      title: 'Library & Reader',
-      description: '阅读管理、RSS订阅、文章阅读、高亮',
-      icon: BookOpen,
-      href: '/library',
-      status: 'ready',
-      badge: '已上线',
-      timeAgo: '1 hour ago',
-    },
-    {
-      id: 'daily-review',
-      title: 'Daily Review',
-      description: '间隔重复、高亮回顾、知识巩固',
-      icon: Calendar,
-      href: '/daily-review',
-      status: 'ready',
-      badge: '已上线',
-      timeAgo: '2 days ago',
-    },
-    {
-      id: 'logseq',
-      title: 'Logseq 编辑器',
-      description: '维基风格、双向链接、块引用、查询',
+      id: 'programming',
+      title: 'Programming',
       icon: FileText,
-      href: '/logseq',
-      status: 'ready',
-      badge: '已上线',
-      timeAgo: '3 hours ago',
-    },
-    {
-      id: 'graph',
-      title: '知识图谱',
-      description: '可视化知识网络、节点关系',
-      icon: Network,
-      href: '/graph',
-      status: 'ready',
-      badge: '已上线',
-      timeAgo: '5 hours ago',
-    },
-    {
-      id: 'editor',
-      title: '双模式编辑器',
-      description: '块编辑 + Markdown，流畅写作',
-      icon: StickyNote,
-      href: '/editor',
-      status: 'ready',
-      badge: '已上线',
-      timeAgo: '1 day ago',
-    },
-    {
-      id: 'ai',
-      title: 'AI 助手',
-      description: '智能总结、对话问答、内容创作',
-      icon: Sparkles,
-      href: '/ai',
+      iconColor: 'text-orange-500',
+      href: '/board/programming',
       status: 'ready',
       badge: '已上线',
       timeAgo: '2 hours ago',
+      notes: [
+        { id: '1', type: 'text', content: 'Skill Allocation Workflow', title: 'Article' },
+        { id: '2', type: 'text', content: 'The future of work when...', title: 'Article' },
+        { id: '3', type: 'text', content: 'AI-friendly 软件发展趋势', title: 'Note' },
+      ],
     },
     {
-      id: 'whiteboard',
-      title: '白板 (Heptabase)',
-      description: '可视化白板、节点连接、思维导图',
-      icon: Layout,
-      href: '#',
-      status: 'incubating',
-      badge: '孵化中',
+      id: 'ai-creation',
+      title: 'AI & Creation',
+      icon: Sparkles,
+      iconColor: 'text-purple-500',
+      href: '/board/ai-creation',
+      status: 'ready',
+      badge: '已上线',
+      timeAgo: '1 day ago',
+      notes: [
+        { id: '1', type: 'text', content: 'Skills: 我的AI进化写作术', title: 'Note' },
+        { id: '2', type: 'text', content: 'How AI is Changing the Way', title: 'Article' },
+        { id: '3', type: 'text', content: 'democratization AI: Making...', title: 'Article' },
+      ],
+    },
+    {
+      id: 'product-management',
+      title: 'Product Management',
+      icon: StickyNote,
+      iconColor: 'text-blue-500',
+      href: '/board/product-management',
+      status: 'ready',
+      badge: '已上线',
+      timeAgo: '3 days ago',
+      notes: [
+        { id: '1', type: 'text', content: 'User Research Methods', title: 'Note' },
+        { id: '2', type: 'text', content: 'Product Strategy Framework', title: 'Concept' },
+      ],
+    },
+    {
+      id: 'system-pkm',
+      title: 'System (PKM)',
+      icon: Network,
+      iconColor: 'text-green-500',
+      href: '/board/system-pkm',
+      status: 'ready',
+      badge: '已上线',
+      timeAgo: '5 hours ago',
+      notes: [
+        { id: '1', type: 'text', content: 'PKM Workflow Design', title: 'Note' },
+        { id: '2', type: 'text', content: 'Knowledge Graph Patterns', title: 'Concept' },
+      ],
+    },
+    {
+      id: 'travel-trip',
+      title: 'Travel trip',
+      icon: Calendar,
+      iconColor: 'text-yellow-500',
+      href: '/board/travel-trip',
+      status: 'ready',
+      badge: '已上线',
       timeAgo: '1 week ago',
+      notes: [
+        { id: '1', type: 'image', content: 'travel-plan.jpg', title: 'Travel Plan' },
+      ],
     },
     {
-      id: 'voice-capture',
-      title: '语音捕获 (Tana)',
-      description: '语音转文字、快速标签、自动分类',
-      icon: Mic,
-      href: '#',
-      status: 'incubating',
-      badge: '孵化中',
-      timeAgo: '2 weeks ago',
+      id: 'artificial-intelligence',
+      title: 'Artificial Intelligence',
+      icon: SparklesIcon,
+      iconColor: 'text-pink-500',
+      href: '/board/artificial-intelligence',
+      status: 'ready',
+      badge: '已上线',
+      timeAgo: '2 days ago',
+      notes: [
+        { id: '1', type: 'text', content: 'AGI: 限制还是发展?', title: 'Article' },
+        { id: '2', type: 'text', content: '法和fra都得强', title: 'Note' },
+      ],
     },
     {
-      id: 'content-capture',
-      title: '内容采集 (YouMind)',
-      description: 'Twitter、YouTube、公众号、PDF导入',
-      icon: ImageIcon,
-      href: '#',
+      id: 'embodied-ai',
+      title: 'Embodied AI',
+      icon: Zap,
+      iconColor: 'text-indigo-500',
+      href: '/board/embodied-ai',
       status: 'incubating',
       badge: '孵化中',
       timeAgo: '3 days ago',
+      notes: [
+        { id: '1', type: 'text', content: '2025年人形机器人', title: 'Article' },
+      ],
+    },
+    {
+      id: 'chaos',
+      title: 'Chaos',
+      icon: Database,
+      iconColor: 'text-gray-500',
+      href: '/board/chaos',
+      status: 'incubating',
+      badge: '孵化中',
+      timeAgo: '4 days ago',
+      notes: [
+        { id: '1', type: 'link', content: 'https://t.co/FGLY', title: 'Link' },
+      ],
+    },
+    {
+      id: 'ai-product',
+      title: 'AI Product',
+      icon: BookOpen,
+      iconColor: 'text-cyan-500',
+      href: '/board/ai-product',
+      status: 'incubating',
+      badge: '孵化中',
+      timeAgo: '1 week ago',
+      notes: [
+        { id: '1', type: 'image', content: 'airpods-max.jpg', title: 'AirPods Max' },
+      ],
     },
   ];
 
-  // 分类（Categories）
-  const categories = [
-    { id: 'all', name: 'All', icon: Layout, count: boards.length },
-    { id: 'ready', name: '已上线', icon: CheckCircle2, count: boards.filter(b => b.status === 'ready').length },
-    { id: 'incubating', name: '孵化中', icon: Clock, count: boards.filter(b => b.status === 'incubating').length },
-  ];
-
-  const [selectedCategory, setSelectedCategory] = useState('all');
+  // 移除分类功能
 
   useEffect(() => {
-    // 模拟最近活动数据
+    // 模拟最近活动数据 - 带note缩略图
     const recents: RecentBoard[] = [
       {
         id: '1',
         title: 'Tuesday, Oct 24th, 2023',
         timeAgo: '2 hours ago',
         href: '/logseq?page=oct-24-2023',
+        notes: [
+          { id: '1', type: 'text', content: 'Review morning standup...', title: 'Block' },
+          { id: '2', type: 'text', content: 'Project Alpha notes...', title: 'Block' },
+        ],
       },
       {
         id: '2',
         title: 'The Psychology of Money',
         timeAgo: '5 hours ago',
         href: '/library',
+        notes: [
+          { id: '1', type: 'text', content: 'Wealth is what you don\'t see...', title: 'Highlight' },
+          { id: '2', type: 'text', content: 'Building wealth has little...', title: 'Highlight' },
+        ],
       },
       {
         id: '3',
         title: 'AI Agents in Daily Productivity',
         timeAgo: 'Yesterday',
         href: '/library',
+        notes: [
+          { id: '1', type: 'link', content: 'https://example.com/ai-agents', title: 'Article' },
+        ],
       },
     ];
     setRecentBoards(recents);
   }, []);
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'ready':
-        return 'bg-green-50 text-green-700 border-green-200';
-      case 'incubating':
-        return 'bg-orange-50 text-orange-700 border-orange-200';
-      case 'planned':
-        return 'bg-gray-50 text-gray-700 border-gray-200';
-      default:
-        return 'bg-gray-50 text-gray-700 border-gray-200';
-    }
-  };
 
-  const filteredBoards = selectedCategory === 'all' 
-    ? boards 
-    : boards.filter(b => b.status === selectedCategory);
+  const filteredBoards = boards;
 
   return (
     <div className="min-h-screen bg-background-light dark:bg-background-dark text-gray-900 dark:text-white transition-colors duration-200">
@@ -210,7 +248,10 @@ export default function Home() {
             {/* 主要操作按钮 */}
             <Button 
               className="w-full bg-primary text-white hover:opacity-90 rounded-lg h-10 font-bold text-sm mb-3 transition-all shadow-lg shadow-primary/20"
-              onClick={() => navigate('/logseq')}
+              onClick={() => {
+                // TODO: 打开创建Board对话框
+                console.log('Create new board');
+              }}
             >
               <span className="material-symbols-outlined text-sm mr-2">add_circle</span>
               New board
@@ -230,40 +271,11 @@ export default function Home() {
             </div>
           </div>
 
-          {/* 分类列表 */}
+          {/* Recents */}
           <div className="flex-1 overflow-y-auto px-3 py-2">
-            <div className="text-xs font-medium text-accent-dark uppercase tracking-wider mb-2 px-2">
-              Categories
-            </div>
-            <div className="space-y-1">
-              {categories.map((category) => {
-                const Icon = category.icon;
-                const isSelected = selectedCategory === category.id;
-                return (
-                  <button
-                    key={category.id}
-                    onClick={() => setSelectedCategory(category.id)}
-                    className={cn(
-                      'w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium transition-colors',
-                      isSelected
-                        ? 'bg-primary/10 dark:bg-secondary-dark text-primary dark:text-white'
-                        : 'text-gray-600 dark:text-white hover:bg-secondary-dark/10 dark:hover:bg-secondary-dark/50'
-                    )}
-                  >
-                    <div className="flex items-center gap-3">
-                      <Icon className="h-4 w-4" />
-                      <span>{category.name}</span>
-                    </div>
-                    <span className="text-xs text-accent-dark">{category.count}</span>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Recents */}
             {recentBoards.length > 0 && (
-              <div className="mt-6">
-                <div className="text-xs font-medium text-accent-dark uppercase tracking-wider mb-2 px-2">
+              <div>
+                <div className="text-xs font-medium text-gray-500 uppercase tracking-wider mb-2 px-2">
                   Recents
                 </div>
                 <div className="space-y-1">
@@ -271,10 +283,10 @@ export default function Home() {
                     <Link
                       key={board.id}
                       to={board.href}
-                      className="block px-3 py-2 rounded-lg text-sm text-gray-600 dark:text-white hover:bg-secondary-dark/10 dark:hover:bg-secondary-dark/50 transition-colors"
+                      className="block px-3 py-2 rounded-lg text-sm text-gray-600 hover:bg-gray-100 transition-colors"
                     >
                       <div className="flex items-center gap-2">
-                        <div className="w-1.5 h-1.5 rounded-full bg-accent-dark" />
+                        <div className="w-1.5 h-1.5 rounded-full bg-gray-400" />
                         <span className="truncate">{board.title}</span>
                       </div>
                     </Link>
@@ -319,15 +331,17 @@ export default function Home() {
               <h1 className="text-3xl font-bold font-display text-gray-900 dark:text-white">Boards</h1>
               <div className="flex items-center gap-3">
                 <Button 
-                  className="bg-primary text-white hover:opacity-90 rounded-lg h-10 px-4 font-bold text-sm transition-all shadow-lg shadow-primary/20"
-                  onClick={() => navigate('/logseq')}
+                  className="btn-youmind h-10 px-4 text-sm font-medium"
+                  onClick={() => {
+                    // TODO: 打开创建Board对话框
+                    console.log('Create new board');
+                  }}
                 >
-                  <span className="material-symbols-outlined text-sm mr-2">add_circle</span>
+                  <Plus className="h-4 w-4 mr-2" />
                   New board
                 </Button>
                 <Button 
-                  variant="outline"
-                  className="border-secondary-dark/30 bg-secondary-dark/10 dark:bg-secondary-dark hover:bg-secondary-dark/20 dark:hover:bg-secondary-dark/80 rounded-lg h-10 px-4 font-medium transition-all text-gray-700 dark:text-white"
+                  className="btn-youmind-outline h-10 px-4 text-sm font-medium"
                 >
                   <SparklesIcon className="h-4 w-4 mr-2" />
                   Create with AI
@@ -335,7 +349,7 @@ export default function Home() {
               </div>
             </div>
 
-            {/* Recents横向滚动 */}
+            {/* Recents横向滚动 - YouMind风格，显示note缩略图 */}
             {recentBoards.length > 0 && (
               <div className="mb-8">
                 <div className="text-sm font-medium text-accent-dark mb-3">Recents</div>
@@ -344,14 +358,42 @@ export default function Home() {
                     <Link
                       key={board.id}
                       to={board.href}
-                      className="flex-shrink-0 w-48 rounded-xl border border-secondary-dark/30 bg-white dark:bg-secondary-dark hover:shadow-md transition-all duration-200 overflow-hidden group"
+                      className="flex-shrink-0 w-48 rounded-xl border border-gray-200 bg-white hover:shadow-md transition-all duration-200 overflow-hidden group card-hover"
                     >
-                      <div className="h-24 bg-gradient-to-br from-secondary-dark/10 to-secondary-dark/5 dark:from-secondary-dark/50 dark:to-secondary-dark/30" />
+                      {/* Note缩略图预览区域 */}
+                      {board.notes && board.notes.length > 0 ? (
+                        <div className="h-24 bg-gradient-to-br from-secondary-dark/10 to-secondary-dark/5 dark:from-secondary-dark/50 dark:to-secondary-dark/30 p-2 flex gap-1">
+                          {board.notes.slice(0, 3).map((note) => (
+                            <div
+                              key={note.id}
+                              className={cn(
+                                'flex-1 rounded border border-secondary-dark/20 overflow-hidden',
+                                note.type === 'image'
+                                  ? 'bg-gradient-to-br from-gray-100 to-gray-50'
+                                  : 'bg-white dark:bg-secondary-dark/50 p-1'
+                              )}
+                            >
+                              {note.type === 'image' ? (
+                                <div className="w-full h-full bg-gradient-to-br from-primary/20 to-primary/10 flex items-center justify-center">
+                                  <ImageIcon className="h-3 w-3 text-primary/60" />
+                                </div>
+                              ) : (
+                                <div className="text-[7px] text-gray-600 dark:text-gray-300 line-clamp-3 leading-tight">
+                                  {note.content.substring(0, 40)}
+                                  {note.content.length > 40 && '...'}
+                                </div>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <div className="h-24 bg-gradient-to-br from-secondary-dark/10 to-secondary-dark/5 dark:from-secondary-dark/50 dark:to-secondary-dark/30" />
+                      )}
                       <div className="p-3">
-                        <div className="text-sm font-medium text-gray-900 dark:text-white mb-1 truncate group-hover:text-primary transition-colors font-display">
+                        <div className="text-sm font-medium text-gray-900 mb-1 truncate transition-colors">
                           {board.title}
                         </div>
-                        <div className="text-xs text-accent-dark">{board.timeAgo}</div>
+                        <div className="text-xs text-gray-500">{board.timeAgo}</div>
                       </div>
                     </Link>
                   ))}
@@ -391,82 +433,141 @@ export default function Home() {
               </button>
             </div>
 
-            {/* Boards网格 */}
+            {/* Boards网格 - YouMind风格 */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {filteredBoards.map((board) => {
                 const Icon = board.icon;
                 return (
-                  <Link
+                  <div
                     key={board.id}
-                    to={board.href}
-                    className="group relative bg-white dark:bg-secondary-dark rounded-xl border border-secondary-dark/30 hover:shadow-lg transition-all duration-300 overflow-hidden"
+                    className="group relative bg-white rounded-xl border border-gray-200 hover:shadow-md transition-all duration-200 overflow-hidden card-hover"
                   >
-                    {/* 卡片顶部图标区域 */}
-                    <div className="p-5 pb-3">
-                      <div className="flex items-start justify-between mb-3">
-                        <div className={cn(
-                          'p-2.5 rounded-lg',
-                          board.status === 'ready' 
-                            ? 'bg-primary/10' 
-                            : board.status === 'incubating'
-                            ? 'bg-orange-50 dark:bg-orange-900/30'
-                            : 'bg-secondary-dark/10 dark:bg-secondary-dark'
-                        )}>
-                          <Icon className={cn(
-                            'h-5 w-5',
-                            board.status === 'ready' 
-                              ? 'text-primary' 
-                              : board.status === 'incubating'
-                              ? 'text-orange-600 dark:text-orange-400'
-                              : 'text-accent-dark'
-                          )} />
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <span className={cn(
-                            'text-[10px] font-bold uppercase tracking-widest px-2 py-1 rounded-full border',
-                            board.status === 'ready'
-                              ? 'bg-green-50 text-green-700 border-green-200 dark:bg-green-900/30 dark:text-green-400'
-                              : board.status === 'incubating'
-                              ? 'bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-900/30 dark:text-orange-400'
-                              : 'bg-secondary-dark/10 text-accent-dark border-secondary-dark/30'
+                    {/* 卡片内容 - YouMind风格布局 */}
+                    <Link to={board.href} className="block">
+                      {/* 顶部：图标和菜单 */}
+                      <div className="p-4 pb-3">
+                        <div className="flex items-start justify-between mb-3">
+                          {/* 图标 - YouMind风格，彩色图标 */}
+                          <div className={cn(
+                            'p-2 rounded-lg',
+                            board.iconColor || 'text-primary'
                           )}>
-                            {board.badge}
-                          </span>
+                            <Icon className={cn(
+                              'h-6 w-6',
+                              board.iconColor || 'text-primary'
+                            )} />
+                          </div>
+                          
+                          {/* 右上角：菜单按钮（hover显示） */}
+                          <div className="flex items-center gap-2">
+                          </div>
+                        </div>
+
+                        {/* 标题 */}
+                        <h3 className="text-base font-semibold text-gray-900 mb-2 transition-colors">
+                          {board.title}
+                        </h3>
+
+                        {/* 时间戳 */}
+                        {board.timeAgo && (
+                          <div className="text-xs text-gray-500 mb-3">
+                            {board.timeAgo}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* 底部：Note缩略图预览区域 - YouMind风格 */}
+                      {board.notes && board.notes.length > 0 && (
+                        <div className="px-4 pb-4">
+                          <div className="flex gap-1.5 overflow-x-auto scrollbar-hide">
+                            {board.notes.slice(0, 3).map((note) => (
+                              <div
+                                key={note.id}
+                                className={cn(
+                                  'flex-shrink-0 rounded border border-secondary-dark/20 overflow-hidden',
+                                  note.type === 'image'
+                                    ? 'w-16 h-16 bg-gradient-to-br from-gray-100 to-gray-50 dark:from-secondary-dark/50 dark:to-secondary-dark/30'
+                                    : 'w-20 h-16 bg-gradient-to-br from-gray-50 to-gray-100 dark:from-secondary-dark/30 dark:to-secondary-dark/50 p-1.5'
+                                )}
+                                title={note.title}
+                              >
+                                {note.type === 'image' ? (
+                                  <div className="w-full h-full bg-gradient-to-br from-primary/20 to-primary/10 flex items-center justify-center">
+                                    <ImageIcon className="h-4 w-4 text-primary/60" />
+                                  </div>
+                                ) : note.type === 'link' ? (
+                                  <div className="w-full h-full flex flex-col justify-between">
+                                    <div className="text-[8px] text-accent-dark truncate">
+                                      {note.content.replace(/^https?:\/\//, '').substring(0, 15)}...
+                                    </div>
+                                    <div className="text-[6px] text-accent-dark/60 truncate">
+                                      {note.title}
+                                    </div>
+                                  </div>
+                                ) : (
+                                  <div className="w-full h-full flex flex-col justify-between">
+                                    <div className="text-[9px] text-gray-700 dark:text-gray-300 line-clamp-2 leading-tight">
+                                      {note.content.substring(0, 30)}
+                                      {note.content.length > 30 && '...'}
+                                    </div>
+                                    {note.title && (
+                                      <div className="text-[6px] text-accent-dark/60 mt-0.5 truncate">
+                                        {note.title}
+                                      </div>
+                                    )}
+                                  </div>
+                                )}
+                              </div>
+                            ))}
+                            {board.notes.length > 3 && (
+                              <div className="flex-shrink-0 w-16 h-16 rounded border border-secondary-dark/20 bg-secondary-dark/5 dark:bg-secondary-dark/30 flex items-center justify-center">
+                                <span className="text-xs text-accent-dark">+{board.notes.length - 3}</span>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      )}
+                    </Link>
+
+                    {/* 右上角菜单按钮 - YouMind风格 */}
+                    <div className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <DropdownMenu open={openMenuId === board.id} onOpenChange={(open) => setOpenMenuId(open ? board.id : null)}>
+                        <DropdownMenuTrigger asChild>
                           <button
                             onClick={(e) => {
                               e.preventDefault();
                               e.stopPropagation();
                             }}
-                            className="opacity-0 group-hover:opacity-100 p-1 rounded hover:bg-secondary-dark/10 dark:hover:bg-secondary-dark/50 transition-all duration-200"
+                            className="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-secondary-dark/50 transition-colors"
                           >
-                            <MoreVertical className="h-4 w-4 text-accent-dark" />
+                            <MoreVertical className="h-4 w-4 text-gray-500 dark:text-gray-400" />
                           </button>
-                        </div>
-                      </div>
-
-                      {/* 标题和描述 */}
-                      <h3 className="text-base font-bold text-gray-900 dark:text-white mb-1.5 group-hover:text-primary transition-colors font-display leading-snug">
-                        {board.title}
-                      </h3>
-                      {board.description && (
-                        <p className="text-xs text-accent-dark line-clamp-2 leading-relaxed italic">
-                          {board.description}
-                        </p>
-                      )}
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" className="w-40">
+                          <DropdownMenuItem onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}>
+                            <Edit className="h-4 w-4 mr-2" />
+                            Edit...
+                          </DropdownMenuItem>
+                          <DropdownMenuItem onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}>
+                            <Star className="h-4 w-4 mr-2" />
+                            Favorite
+                          </DropdownMenuItem>
+                          <DropdownMenuItem onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}>
+                            <Archive className="h-4 w-4 mr-2" />
+                            Archive
+                          </DropdownMenuItem>
+                          <DropdownMenuSeparator />
+                          <DropdownMenuItem 
+                            onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
+                            className="text-red-600 focus:text-red-600"
+                          >
+                            <Trash2 className="h-4 w-4 mr-2" />
+                            Delete
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
                     </div>
-
-                    {/* 底部时间戳 */}
-                    {board.timeAgo && (
-                      <div className="px-5 pb-4 pt-2 border-t border-secondary-dark/10">
-                        <div className="text-[10px] text-accent-dark">{board.timeAgo}</div>
-                      </div>
-                    )}
-
-                    {/* 预览区域（可选） */}
-                    {board.preview && (
-                      <div className="h-20 bg-gradient-to-br from-secondary-dark/10 to-secondary-dark/5 dark:from-secondary-dark/50 dark:to-secondary-dark/30" />
-                    )}
-                  </Link>
+                  </div>
                 );
               })}
             </div>

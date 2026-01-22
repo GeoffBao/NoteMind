@@ -93,9 +93,33 @@ export const dailyReviewApi = {
 
   getStats: () => request('/api/daily-review/stats'),
 
-  performAction: (reviewId: string, action: 'discard' | 'add_to_journal' | 'keep_in_rotation') =>
+  performAction: (reviewId: string, action: 'discard' | 'add_to_journal' | 'keep_in_rotation', options?: { journalId?: string; journalDate?: string }) =>
     request(`/api/daily-review/${reviewId}/action`, {
       method: 'POST',
-      body: JSON.stringify({ action }),
+      body: JSON.stringify({ action, ...options }),
     }),
+};
+
+// Journals API
+export const journalsApi = {
+  getList: (params?: { journalType?: string; startDate?: string; endDate?: string; limit?: number; offset?: number }) => {
+    const query = new URLSearchParams();
+    if (params?.journalType) query.append('journalType', params.journalType);
+    if (params?.startDate) query.append('startDate', params.startDate);
+    if (params?.endDate) query.append('endDate', params.endDate);
+    if (params?.limit) query.append('limit', String(params.limit));
+    if (params?.offset) query.append('offset', String(params.offset));
+    return request(`/api/journals?${query.toString()}`);
+  },
+  getDaily: (date: string) => request(`/api/journals/daily/${date}`),
+  getById: (id: string) => request(`/api/journals/${id}`),
+  create: (data: { title: string; slug?: string; journalDate: string; journalType: 'daily' | 'weekly' | 'project' | 'custom'; metadata?: any }) =>
+    request('/api/journals', { method: 'POST', body: JSON.stringify(data) }),
+  update: (id: string, data: Partial<{ title: string; slug: string; journalDate: string; journalType: string; metadata: any }>) =>
+    request(`/api/journals/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  delete: (id: string) => request(`/api/journals/${id}`, { method: 'DELETE' }),
+  linkSource: (id: string, sourceId: string) => request(`/api/journals/${id}/sources`, { method: 'POST', body: JSON.stringify({ sourceId }) }),
+  linkHighlight: (id: string, highlightId: string) => request(`/api/journals/${id}/highlights`, { method: 'POST', body: JSON.stringify({ highlightId }) }),
+  unlinkSource: (id: string, sourceId: string) => request(`/api/journals/${id}/sources/${sourceId}`, { method: 'DELETE' }),
+  unlinkHighlight: (id: string, highlightId: string) => request(`/api/journals/${id}/highlights/${highlightId}`, { method: 'DELETE' }),
 };

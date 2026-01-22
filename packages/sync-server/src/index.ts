@@ -123,10 +123,12 @@ app.use(cors({
 import libraryRouter from './routes/library.js';
 import readerRouter from './routes/reader.js';
 import dailyReviewRouter from './routes/daily-review.js';
+import journalsRouter from './routes/journals.js';
 
 app.use('/api/library', libraryRouter);
 app.use('/api/reader', readerRouter);
 app.use('/api/daily-review', dailyReviewRouter);
+app.use('/api/journals', journalsRouter);
 
 app.get('/health', (req, res) => {
   res.json({ status: 'ok', clients: clients.size });

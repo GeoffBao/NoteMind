@@ -139,18 +139,20 @@ export class NoteMindDatabase {
   }
 
   // Page operations
-  createPage(page: Omit<Page, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }): Page {
+  createPage(page: Omit<Page, 'id' | 'createdAt' | 'updatedAt'> & { id?: string; journalDate?: string; journalType?: string }): Page {
     const now = Date.now();
     const id = page.id || this.generateId();
     this.db
       .prepare(
-        `INSERT INTO pages (id, title, slug, metadata, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?)`
+        `INSERT INTO pages (id, title, slug, journal_date, journal_type, metadata, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
       )
       .run(
         id,
         page.title,
         page.slug,
+        page.journalDate || null,
+        page.journalType || null,
         JSON.stringify(page.metadata || {}),
         now,
         now
@@ -167,6 +169,8 @@ export class NoteMindDatabase {
       id: row.id,
       title: row.title,
       slug: row.slug,
+      journalDate: row.journal_date || undefined,
+      journalType: row.journal_type || undefined,
       metadata: row.metadata ? JSON.parse(row.metadata) : {},
       createdAt: new Date(row.created_at),
       updatedAt: new Date(row.updated_at),
@@ -181,6 +185,8 @@ export class NoteMindDatabase {
       id: row.id,
       title: row.title,
       slug: row.slug,
+      journalDate: row.journal_date || undefined,
+      journalType: row.journal_type || undefined,
       metadata: row.metadata ? JSON.parse(row.metadata) : {},
       createdAt: new Date(row.created_at),
       updatedAt: new Date(row.updated_at),
@@ -193,6 +199,8 @@ export class NoteMindDatabase {
       id: row.id,
       title: row.title,
       slug: row.slug,
+      journalDate: row.journal_date || undefined,
+      journalType: row.journal_type || undefined,
       metadata: row.metadata ? JSON.parse(row.metadata) : {},
       createdAt: new Date(row.created_at),
       updatedAt: new Date(row.updated_at),
@@ -210,6 +218,14 @@ export class NoteMindDatabase {
     if (updates.slug !== undefined) {
       setClauses.push('slug = ?');
       values.push(updates.slug);
+    }
+    if (updates.journalDate !== undefined) {
+      setClauses.push('journal_date = ?');
+      values.push(updates.journalDate);
+    }
+    if (updates.journalType !== undefined) {
+      setClauses.push('journal_type = ?');
+      values.push(updates.journalType);
     }
     if (updates.metadata !== undefined) {
       setClauses.push('metadata = ?');
@@ -458,6 +474,19 @@ export class NoteMindDatabase {
       position: data.position,
       note: data.note,
       createdAt: new Date(now),
+    };
+  }
+
+  getHighlight(id: string): Highlight | null {
+    const row = this.db.prepare('SELECT * FROM highlights WHERE id = ?').get(id) as any;
+    if (!row) return null;
+    return {
+      id: row.id,
+      sourceId: row.source_id,
+      text: row.text,
+      position: row.position,
+      note: row.note,
+      createdAt: new Date(row.created_at),
     };
   }
 
@@ -745,6 +774,183 @@ export class NoteMindDatabase {
       model: row.model,
       createdAt: row.created_at,
     };
+  }
+
+  // Journal operations
+  createJournal(data: {
+    title: string;
+    slug?: string;
+    journalDate: string; // YYYY-MM-DD
+    journalType: 'daily' | 'weekly' | 'project' | 'custom';
+    metadata?: any;
+  }): Page {
+    const now = Date.now();
+    const id = this.generateId();
+    const slug = data.slug || `journal-${data.journalDate}`;
+    
+    this.db
+      .prepare(
+        `INSERT INTO pages (id, title, slug, journal_date, journal_type, metadata, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+      )
+      .run(
+        id,
+        data.title,
+        slug,
+        data.journalDate,
+        data.journalType,
+        JSON.stringify(data.metadata || {}),
+        now,
+        now
+      );
+
+    return this.getPage(id)!;
+  }
+
+  getJournal(id: string): any {
+    const page = this.getPage(id);
+    if (!page) return null;
+
+    // 获取关联的Sources
+    const sourceRows = this.db
+      .prepare('SELECT source_id FROM journal_sources WHERE journal_id = ?')
+      .all(id) as any[];
+    const linkedSourceIds = sourceRows.map((row) => row.source_id);
+
+    // 获取关联的Highlights
+    const highlightRows = this.db
+      .prepare('SELECT highlight_id FROM journal_highlights WHERE journal_id = ?')
+      .all(id) as any[];
+    const linkedHighlightIds = highlightRows.map((row) => row.highlight_id);
+
+    return {
+      ...page,
+      journalDate: (page as any).journal_date,
+      journalType: (page as any).journal_type,
+      linkedSourceIds,
+      linkedHighlightIds,
+    };
+  }
+
+  getJournals(params: {
+    journalType?: 'daily' | 'weekly' | 'project' | 'custom';
+    startDate?: string; // YYYY-MM-DD
+    endDate?: string; // YYYY-MM-DD
+    limit?: number;
+    offset?: number;
+  }): any[] {
+    let query = 'SELECT * FROM pages WHERE journal_date IS NOT NULL';
+    const conditions: string[] = [];
+    const values: any[] = [];
+
+    if (params.journalType) {
+      conditions.push('journal_type = ?');
+      values.push(params.journalType);
+    }
+    if (params.startDate) {
+      conditions.push('journal_date >= ?');
+      values.push(params.startDate);
+    }
+    if (params.endDate) {
+      conditions.push('journal_date <= ?');
+      values.push(params.endDate);
+    }
+
+    if (conditions.length > 0) {
+      query += ' AND ' + conditions.join(' AND ');
+    }
+
+    query += ' ORDER BY journal_date DESC, created_at DESC LIMIT ? OFFSET ?';
+    values.push(params.limit || 50, params.offset || 0);
+
+    const rows = this.db.prepare(query).all(...values) as any[];
+    return rows.map((row) => ({
+      id: row.id,
+      title: row.title,
+      slug: row.slug,
+      journalDate: row.journal_date,
+      journalType: row.journal_type,
+      metadata: row.metadata ? JSON.parse(row.metadata) : {},
+      createdAt: new Date(row.created_at),
+      updatedAt: new Date(row.updated_at),
+    }));
+  }
+
+  getDailyJournal(date: string): any {
+    const row = this.db
+      .prepare('SELECT * FROM pages WHERE journal_date = ? AND journal_type = ?')
+      .get(date, 'daily') as any;
+    
+    if (!row) return null;
+
+    return this.getJournal(row.id);
+  }
+
+  linkSourceToJournal(journalId: string, sourceId: string): void {
+    const now = Date.now();
+    this.db
+      .prepare('INSERT OR IGNORE INTO journal_sources (journal_id, source_id, created_at) VALUES (?, ?, ?)')
+      .run(journalId, sourceId, now);
+  }
+
+  linkHighlightToJournal(journalId: string, highlightId: string): void {
+    const now = Date.now();
+    this.db
+      .prepare('INSERT OR IGNORE INTO journal_highlights (journal_id, highlight_id, created_at) VALUES (?, ?, ?)')
+      .run(journalId, highlightId, now);
+  }
+
+  unlinkSourceFromJournal(journalId: string, sourceId: string): void {
+    this.db
+      .prepare('DELETE FROM journal_sources WHERE journal_id = ? AND source_id = ?')
+      .run(journalId, sourceId);
+  }
+
+  unlinkHighlightFromJournal(journalId: string, highlightId: string): void {
+    this.db
+      .prepare('DELETE FROM journal_highlights WHERE journal_id = ? AND highlight_id = ?')
+      .run(journalId, highlightId);
+  }
+
+  getJournalLinkedSources(journalId: string): Source[] {
+    const rows = this.db
+      .prepare(
+        `SELECT s.* FROM sources s
+         JOIN journal_sources js ON s.id = js.source_id
+         WHERE js.journal_id = ?`
+      )
+      .all(journalId) as any[];
+
+    return rows.map((row) => ({
+      id: row.id,
+      type: row.type as any,
+      title: row.title,
+      url: row.url,
+      content: row.content,
+      thumbnailUrl: row.thumbnail_url,
+      metadata: row.metadata ? JSON.parse(row.metadata) : {},
+      createdAt: new Date(row.created_at),
+      updatedAt: new Date(row.updated_at),
+    }));
+  }
+
+  getJournalLinkedHighlights(journalId: string): Highlight[] {
+    const rows = this.db
+      .prepare(
+        `SELECT h.* FROM highlights h
+         JOIN journal_highlights jh ON h.id = jh.highlight_id
+         WHERE jh.journal_id = ?`
+      )
+      .all(journalId) as any[];
+
+    return rows.map((row) => ({
+      id: row.id,
+      sourceId: row.source_id,
+      text: row.text,
+      position: row.position,
+      note: row.note,
+      createdAt: new Date(row.created_at),
+    }));
   }
 
   close(): void {

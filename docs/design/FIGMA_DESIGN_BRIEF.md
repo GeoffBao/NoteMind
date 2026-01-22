@@ -20,14 +20,26 @@
 
 ### 核心价值主张
 
-**不是**做5个产品的"平替"，**而是**做"知识工作流的一体化解决方案"。
+**不是**做5个产品的"平替"，**而是**做"基于SN(A)CK系统的知识工作流一体化解决方案"。
 
+**SN(A)CK系统**：
+- **📚 Sources**：podcast, article, video, highlight, book, Journal note
+- **✏️ Notes**：fleeting note, atomic note, synthesis note
+- **🧑‍🎨 Creation**：content outline（创作大纲）
+- **🧠 Knowledge**：area, topic, concept (framework, mental model)
+
+**Board = Area**：Board对应知识领域，收集该area相关的所有source、topic、note、concept，统一在"Materials"区域展示。
+
+**知识工作流**：
 ```
-知识工作流：
-  捕获 → 整理 → 连接 → 创作 → 回顾
-  ↓      ↓      ↓      ↓      ↓
- Tana  Logseq Hepta  YouMind Readwise
+SN(A)CK知识工作流：
+  Sources → Notes → Knowledge → Creation
+    ↓        ↓         ↓          ↓
+  Readwise Tana    Logseq    YouMind
+              Heptabase (可视化)
 ```
+
+**详细设计文档**：请参考 [SN(A)CK_SYSTEM.md](../product/SN(A)CK_SYSTEM.md)
 
 ### 目标用户
 
@@ -199,134 +211,197 @@ xl: 0 20px 25px -5px rgba(0,0,0,0.1)
 
 ---
 
-### 1. 首页 / Homepage (P0) - **Logseq风格**
+### 1. 首页 / Homepage (P0) - **YouMind风格（Boards列表）**
 
-**目标**：采用Logseq的布局和视觉风格，展示NoteMind的五合一功能
+**重要更新**：首页应该展示用户创建的**Boards（知识领域）**，而不是功能模块。
 
-**核心需求**（参考Logseq布局）：
+**Board = Area（知识领域）**：每个Board是一个知识领域容器，收集该领域相关的所有Materials（Sources、Notes、Concepts）。
 
-1. **左侧边栏**（参考Logseq）
-   - **顶部导航**：
-     - "Journals"（日记，当前选中，浅灰背景）
-     - "Whiteboards"（白板）
-     - "Flashcards"（闪卡）
-     - "Graph view"（图谱视图）
-     - "All pages"（所有页面）
-   - **收藏和最近**：
-     - "✩ FAVORITES" 标题
-     - "RECENT" 标题
-     - 页面列表（带小图标，可点击）
+**目标**：参考YouMind的Boards界面风格，展示用户创建的知识领域Boards
+
+**核心需求**（参考YouMind Boards页面）：
+
+1. **左侧边栏**（参考YouMind）
+   - **Logo和品牌**：NoteMind logo + 名称
+   - **主要操作**：
+     - "+ New board" 按钮（深色背景，白色文字）
+     - "Q Search" 搜索框
+     - "Boards" 标签
+   - **分类列表**：
+     - "All"（所有Boards）
+     - "已上线"（已完成的Boards）
+     - "孵化中"（开发中的Boards）
+   - **Recents**：
+     - 最近访问的Boards列表
    - **底部**：
-     - "+ Create" 按钮（创建新页面）
+     - 用户信息
+     - 设置按钮
 
-2. **主内容区**（参考Logseq的Journal风格）
-   - **日期标题**：
-     - 大号粗体日期："Jan 22nd, 2026" 或 "今天" / "Today"
-     - 深灰色，字体大小 32-40px
-   
-   - **大纲结构**（Outliner）：
-     - **"Todos" 部分**：
-       - 标题："Todos"（粗体）
-       - 任务列表（带复选框）：
-         - 未完成：空心方框
-         - 已完成：浅蓝色填充方框 `#60A5FA`
-         - 任务文字：深灰色
-     
-     - **"Quick Start" 部分**（NoteMind特有）：
-       - 标题："Quick Start"（粗体）
-       - 快速入口列表（大纲式）：
-         - `[[编辑器]]` - 蓝色链接
-         - `[[知识图谱]]` - 蓝色链接
-         - `[[AI助手]]` - 蓝色链接
-         - `[[阅读管理]]` - 蓝色链接
-     
-     - **"Features" 部分**（NoteMind特有）：
-       - 标题："Features"（粗体）
-       - 功能说明（大纲式，可折叠）：
-         - Heptabase: 白板可视化、知识图谱
-         - Tana: 快速捕获、AI自动分类
-         - YouMind: AI分析、内容采集、创作
-         - Logseq: Markdown编辑、双向链接、查询
-         - Readwise: 阅读管理、高亮、RSS
-     
-     - **"Capture" 部分**（参考Logseq）：
-       - 标题："Capture"（粗体）
-       - 快速捕获内容（大纲式）
-       - 支持内部链接 `[[]]`、标签 `#`、URL（都是蓝色）
+2. **主内容区**（参考YouMind Boards页面）
+   - **顶部操作栏**：
+     - "Boards" 大标题
+     - "+ New board" 按钮
+     - "Create with AI" 按钮
+   - **Recents横向滚动**（可选）：
+     - 最近Boards的缩略图卡片
+     - 横向滚动展示
+   - **Tabs**：
+     - "Active"（活跃的Boards）
+     - "Archived"（归档的Boards）
+   - **Boards网格**：
+     - 响应式网格布局（3-4列）
+     - 每个Board卡片包含：
+       - **顶部**：彩色图标（左上角）、状态徽章（右上角）
+       - **标题**：Board名称（粗体）
+       - **时间戳**：最后更新时间
+       - **底部缩略图区域**：显示该Board内保存的note缩略图（实时显示）
+         - 最多显示3个缩略图
+         - 超过3个显示 "+N"
+         - 缩略图可以是文本预览、图片、链接预览等
+       - **省略号菜单**（hover显示）：Edit、Favorite、Archive、Delete
 
-3. **设计要点**（严格参考Logseq）
+3. **设计要点**（参考YouMind风格）
    - **纯白背景**：主内容区 `#FFFFFF`
-   - **深灰文字**：主要文字 `#333333`
-   - **蓝色链接**：所有链接、标签、URL用 `#0066CC` 或 `#2563EB`
-   - **大纲结构**：使用缩进表示层级（2-4个空格）
-   - **大量留白**：内容区域左右留白充足
-   - **清晰分隔**：使用细线分隔不同部分
-   - **复选框**：方形，未选中空心，选中浅蓝色填充
+   - **卡片设计**：圆角、柔和阴影、hover效果
+   - **彩色图标**：每个Board有独特的彩色图标（橙色、蓝色、紫色等）
+   - **实时缩略图**：Board卡片底部显示内部note的缩略图预览
+   - **响应式网格**：自适应列数
+   - **Apple风格**：简约、现代、流畅
 
-**布局建议**（Logseq风格）：
+**布局建议**（YouMind风格）：
 ```
 ┌──────────┬──────────────────────────────────┐
 │ 侧边栏    │  主内容区（纯白背景）              │
 │          │                                   │
-│ Journals │  Jan 22nd, 2026                  │
-│ (选中)   │  (大号粗体深灰)                    │
+│ NoteMind │  Boards                           │
+│          │  [+ New board] [Create with AI]   │
+│ + New    │                                   │
+│ Q Search │  Recents (横向滚动)               │
+│ Boards   │  [Board1] [Board2] [Board3]       │
 │          │                                   │
-│ Whiteboards│                                  │
-│          │  Todos                            │
-│ Flashcards│  ☑ TODO 任务1 (浅蓝)              │
-│          │  ☑ TODO 任务2 (浅蓝)              │
-│ Graph    │  ☐ TODO 任务3 (空心)              │
-│          │  ─────────────────                │
-│ All pages│                                   │
-│          │  Quick Start                       │
-│ ──────── │  • [[编辑器]] (蓝色链接)           │
-│          │  • [[知识图谱]] (蓝色链接)         │
-│ FAVORITES│  • [[AI助手]] (蓝色链接)           │
-│ • 页面1  │  ─────────────────                │
-│ • 页面2  │                                   │
-│          │  Features                         │
-│ RECENT   │  • Heptabase: 白板可视化          │
-│ • 页面3  │  • Tana: 快速捕获                 │
-│ • 页面4  │  • YouMind: AI分析                │
-│          │  ─────────────────                │
-│          │                                   │
-│ + Create │  Capture                           │
-│          │  • [[quick capture]]: URL #tag    │
+│ All      │  [Active] [Archived]              │
+│ 已上线   │  ─────────────────                │
+│ 孵化中   │                                   │
+│          │  ┌──────┐  ┌──────┐  ┌──────┐    │
+│ Recents  │  │[图标]│  │[图标]│  │[图标]│    │
+│ • Board1 │  │标题  │  │标题  │  │标题  │    │
+│ • Board2 │  │2h ago│  │1d ago│  │3h ago│    │
+│          │  │[缩略]│  │[缩略]│  │[缩略]│    │
+│          │  │图预览│  │图预览│  │图预览│    │
+│          │  └──────┘  └──────┘  └──────┘    │
 └──────────┴──────────────────────────────────┘
 ```
 
 **关键设计规范**：
 - 左侧边栏宽度：240-280px
-- 主内容区最大宽度：800-1000px，居中
-- 大纲缩进：每级 20-24px
-- 行高：1.6-1.8（舒适阅读）
-- 字体：Inter 或系统字体
-- 链接样式：蓝色，hover下划线
+- 主内容区：自适应宽度，最大1400px
+- Board卡片：圆角 `rounded-xl`，阴影 `shadow-lg`
+- 缩略图区域：高度60-80px，横向排列
+- 图标：彩色，大小24-32px
+- 字体：Inter，标题粗体
 
 ---
 
-### 2. 导航栏 / Navigation (P0)
+### 2. Board详情页面 / Board Detail (P0) - **YouMind风格**
 
-**目标**：清晰的核心功能导航，分离用户自定义链接
+**目标**：参考YouMind的Board页面，实现SN(A)CK系统的Materials展示和AI Chatbot
+
+**核心概念**：
+- **Board = Area（知识领域）**
+- Board内收集该area相关的所有Sources、Notes、Concepts
+- 统一在"Materials"区域展示
+- 右侧AI Chatbot基于Board内容进行对话
+
+**核心需求**（参考YouMind Board页面）：
+
+1. **三栏布局**
+   - **左侧栏**（200-240px）：
+     - 搜索图标、魔法棒图标（AI快捷操作）
+     - Board名称（可编辑）
+     - AI Chat记录列表
+     - "+ New Chat" 按钮
+   
+   - **中间区域**（Materials，自适应宽度）：
+     - "Materials" 标题
+     - 搜索框 + "+" 添加按钮
+     - Materials网格（竖向显示）
+       - Sources卡片（文章、视频、书籍等）
+       - Notes卡片（fleeting/atomic/synthesis）
+       - Concepts卡片（topic/concept/framework）
+       - 每个卡片显示：缩略图、标题、类型标签、时间戳
+   
+   - **右侧栏**（AI Chatbot，300-400px）：
+     - Upgrade按钮（可选）
+     - AI对话内容区域（可滚动）
+     - 输入框："Ask anything"
+     - 快捷操作：Overview、Briefing、Blog post
+
+2. **Materials卡片设计**
+   - **Source卡片**：
+     - 缩略图：文章封面、视频缩略图、书籍封面
+     - 标题：Source标题
+     - 标签：📄 Article / 📹 Video / 📚 Book
+     - 时间戳：创建/更新时间
+   
+   - **Note卡片**：
+     - 缩略图：笔记预览图（文本片段）
+     - 标题：Note标题
+     - 标签：✏️ Fleeting / ⚛️ Atomic / 🔗 Synthesis
+     - 时间戳：创建/更新时间
+   
+   - **Concept卡片**：
+     - 缩略图：概念图、思维导图
+     - 标题：Concept名称
+     - 标签：🧠 Concept / 📌 Topic
+     - 时间戳：创建/更新时间
+
+3. **设计要点**（参考YouMind + Library风格）
+   - **背景**：`bg-background-light dark:bg-background-dark`
+   - **主色**：`text-primary`（橙色）
+   - **卡片**：白色背景，圆角，柔和阴影
+   - **实时缩略图**：所有Material都要有缩略图预览
+   - **竖向布局**：Materials竖向网格，响应式列数
+
+**布局建议**（YouMind风格）：
+```
+┌──────────┬──────────────────────┬──────────────┐
+│ 左侧栏    │  Materials区域       │ AI Chatbot   │
+│          │                      │              │
+│ [搜索]   │  Materials            │ [Upgrade]    │
+│ [魔法棒] │  [搜索] [+]           │              │
+│          │                      │ AI对话内容   │
+│ Board名  │  ┌──────┐ ┌──────┐   │ (可滚动)     │
+│          │  │[缩略]│ │[缩略]│   │              │
+│ AI Chat  │  │图]   │ │图]   │   │ [Ask...]    │
+│ • Chat1  │  │标题  │ │标题  │   │ [+] [🎤]    │
+│ • Chat2  │  │📄 Art│ │✏️ Note│   │              │
+│          │  │2h ago│ │1d ago│   │ [Overview]  │
+│ + New    │  └──────┘ └──────┘   │ [Briefing]  │
+└──────────┴──────────────────────┴──────────────┘
+```
+
+**详细设计文档**：请参考 [BOARD_PAGE_DESIGN.md](./BOARD_PAGE_DESIGN.md)
+
+---
+
+### 3. 导航栏 / Navigation (P0)
+
+**目标**：清晰的核心功能导航
 
 **核心需求**：
 
 1. **顶部导航栏**
-   - 左侧：Logo + "NoteMind"
+   - 左侧：Logo + "NoteMind"（可点击返回首页）
    - 中间：核心功能导航（图标+文字，始终可见）
-     - 首页
-     - 编辑器
-     - 图谱
-     - 阅读
-     - AI
+     - 首页（Boards列表）
+     - Library（阅读管理）
+     - Daily Review（每日回顾）
+     - Logseq（编辑器）
+     - 图谱（知识图谱）
+     - AI（AI助手）
    - 右侧：用户头像/设置
 
-2. **用户工作空间**（可选，第二行）
-   - 用户自定义链接区域（Research, Finance等）
-   - 可折叠/收起
-   - 与核心导航视觉区分
-
-3. **设计要点**
+2. **设计要点**
    - 核心导航始终可见，不隐藏文字
    - Active状态明显（背景色+文字色变化）
    - Hover效果流畅
@@ -335,11 +410,8 @@ xl: 0 20px 25px -5px rgba(0,0,0,0.1)
 **布局建议**：
 ```
 ┌─────────────────────────────────────────┐
-│ NoteMind  [首页] [编辑器] [图谱] [AI]  │
+│ NoteMind  [首页] [Library] [图谱] [AI] │
 │            └─ 核心功能导航              │
-│                                         │
-│ [工作空间 ▼] [Research] [Finance] ...   │
-│ └─ 用户链接（可折叠）                   │
 └─────────────────────────────────────────┘
 ```
 
@@ -639,30 +711,36 @@ xl: 0 20px 25px -5px rgba(0,0,0,0.1)
 ### 必须交付
 
 1. **设计系统 Design System**
-   - 颜色系统（Light + Dark）
-   - 字体系统
+   - 颜色系统（Light + Dark，参考Library风格）
+   - 字体系统（Inter + Newsreader）
    - 间距系统
    - 组件库（所有基础组件）
 
-2. **页面设计**
-   - 首页（P0）
+2. **页面设计**（优先级更新）
+   - **首页/Boards列表**（P0）- YouMind风格，显示用户创建的Boards，带note缩略图
+   - **Board详情页面**（P0）- YouMind风格，三栏布局（左侧导航、中间Materials、右侧AI Chatbot）
    - 导航栏（P0）
    - 编辑器页面（P0）
    - 知识图谱页面（P0）
+   - Library页面（P0）- 已有，作为风格参考
+   - Daily Review页面（P0）- 已有，作为风格参考
    - 快速捕获（P1）
    - AI助手页面（P1）
-   - 阅读管理（P1）
    - 白板页面（P2）
 
 3. **交互原型**
    - 关键交互流程（Figma Prototype）
    - 页面跳转
    - 状态变化
+   - Board创建流程
+   - Materials添加流程
+   - AI Chatbot交互流程
 
 4. **设计规范文档**
    - 组件使用说明
    - 间距和布局规则
    - 颜色使用指南
+   - SN(A)CK系统设计规范
 
 ### 交付格式
 
@@ -698,27 +776,43 @@ NoteMind Design/
 
 ## 📊 参考资源
 
+### 主要参考（必须）⭐⭐⭐
+
+1. **YouMind Boards页面** - **核心参考**
+   - 官网：https://youmind.com/boards
+   - **重点关注**：
+     - Board卡片设计（带实时note缩略图预览）
+     - Board详情页面布局（三栏：左侧导航、中间Materials、右侧AI Chatbot）
+     - Materials卡片设计（缩略图、标题、类型标签、时间戳）
+     - AI Chatbot集成方式和UI
+     - 简约Apple风格（圆角、阴影、色彩）
+
+2. **Library页面**（内部参考）- **风格统一**
+   - 路径：http://localhost:3000/library
+   - **重点关注**：
+     - 字体系统（Inter + Newsreader）
+     - 色彩系统（橙色主色、浅灰背景、深灰文字）
+     - 左侧边栏设计
+     - 卡片样式和交互
+     - 整体视觉风格
+
 ### 竞品参考
 
-1. **Heptabase**
+3. **Heptabase**
    - 官网：https://heptabase.com
    - 关注：白板设计、图表可视化
 
-2. **Tana**
+4. **Tana**
    - 官网：https://tana.inc
    - 关注：快速捕获流程、AI集成
 
-3. **Logseq**
+5. **Logseq**
    - 官网：https://logseq.com
-   - 关注：块编辑器、双向链接
+   - 关注：块编辑器、双向链接、大纲结构
 
-4. **Obsidian**
+6. **Obsidian**
    - 官网：https://obsidian.md
    - 关注：知识图谱、插件系统
-
-5. **Notion**
-   - 官网：https://notion.so
-   - 关注：块系统、现代UI
 
 ### 设计灵感
 
@@ -727,6 +821,12 @@ NoteMind Design/
 - **Vercel**：简洁、现代
 - **Stripe**：专业、可信
 
+### SN(A)CK系统参考
+
+- **SN(A)CK概念文档**：`docs/product/SN(A)CK_SYSTEM.md`
+- **Board页面设计文档**：`docs/design/BOARD_PAGE_DESIGN.md`
+- **核心概念**：Board = Area，Materials统一展示Sources/Notes/Concepts
+
 ---
 
 ## ✅ 设计检查清单
@@ -734,15 +834,27 @@ NoteMind Design/
 设计完成后，请检查：
 
 - [ ] 所有P0页面都有完整设计
-- [ ] 设计系统完整（颜色、字体、间距、组件）
+  - [ ] 首页/Boards列表（YouMind风格，带note缩略图）
+  - [ ] Board详情页面（三栏布局：Materials + AI Chatbot）
+  - [ ] 导航栏
+  - [ ] 编辑器页面
+  - [ ] 知识图谱页面
+- [ ] 设计系统完整（颜色、字体、间距、组件）- 参考Library风格
+- [ ] Board卡片设计（带实时note缩略图预览）
+- [ ] Materials卡片设计（Source/Note/Concept不同类型）
+- [ ] AI Chatbot面板设计（右侧栏）
 - [ ] 响应式设计（桌面、平板、移动端）
 - [ ] 所有页面状态都有设计（加载、空、错误、正常）
 - [ ] 交互原型完整（关键流程）
+  - [ ] Board创建流程
+  - [ ] Materials添加流程
+  - [ ] AI Chatbot交互
 - [ ] 暗色模式设计（至少颜色系统）
 - [ ] 组件可复用（使用Figma Components）
 - [ ] 标注清晰（尺寸、颜色、字体）
 - [ ] 切图资源导出
 - [ ] 设计规范文档
+- [ ] SN(A)CK系统设计规范（Board = Area概念）
 
 ---
 
@@ -760,11 +872,12 @@ NoteMind Design/
 
 ### Phase 1: MVP核心（立即设计）
 
-1. ✅ 设计系统（颜色、字体、间距、基础组件）
-2. ✅ 首页（工作流展示、功能卡片）
-3. ✅ 导航栏（核心功能导航）
-4. ✅ 编辑器页面（双模式、工具栏）
-5. ✅ 知识图谱页面（节点、连接线、交互）
+1. ✅ 设计系统（颜色、字体、间距、基础组件）- 参考Library风格
+2. ✅ **首页/Boards列表**（YouMind风格，Board卡片带note缩略图）
+3. ✅ **Board详情页面**（YouMind风格，三栏布局：Materials + AI Chatbot）
+4. ✅ 导航栏（核心功能导航）
+5. ✅ 编辑器页面（双模式、工具栏）
+6. ✅ 知识图谱页面（节点、连接线、交互）
 
 ### Phase 2: 功能完善（1-2周后）
 

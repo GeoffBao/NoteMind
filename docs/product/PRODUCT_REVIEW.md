@@ -188,17 +188,32 @@
 
 ## 🎯 产品策略建议
 
-### 1. 重新定义"五合一"
+### 1. 基于SN(A)CK系统的知识管理框架
+
+**核心概念**：SN(A)CK unifies sources, notes, creation, and knowledge into one system for creating your own original content.
+
+**系统组成**：
+- **📚 Sources**：podcast, article, video, highlight, book, Journal note
+- **✏️ Notes**：fleeting note, atomic note, synthesis note
+- **🧑‍🎨 Creation**：content outline（创作大纲）
+- **🧠 Knowledge**：area, topic, concept (framework, mental model)
+
+**Board = Area**：Board对应知识领域（Area），收集该area相关的所有source、topic、note、concept，统一在"Materials"区域展示。
+
+**详细设计文档**：请参考 [SN(A)CK_SYSTEM.md](./SN(A)CK_SYSTEM.md)
+
+### 2. 重新定义"五合一"
 
 **当前问题**：简单堆砌5个功能，缺少统一体验
 
-**建议**：以"知识工作流"为核心，5个功能作为不同场景入口
+**建议**：以"SN(A)CK知识工作流"为核心，5个功能作为不同场景入口
 
 ```
-知识工作流：
-  捕获 → 整理 → 连接 → 创作 → 回顾
-  ↓      ↓      ↓      ↓      ↓
- Tana  Logseq Hepta  YouMind Readwise
+SN(A)CK知识工作流：
+  Sources → Notes → Knowledge → Creation
+    ↓        ↓         ↓          ↓
+  Readwise Tana    Logseq    YouMind
+              Heptabase (可视化)
 ```
 
 ### 2. 差异化定位

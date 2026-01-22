@@ -128,7 +128,7 @@ router.get('/stats', async (req: Request, res: Response) => {
 router.post('/:id/action', async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
-    const { action } = req.body; // 'discard', 'add_to_journal', 'keep_in_rotation'
+    const { action, journalId, journalDate } = req.body; // 'discard', 'add_to_journal', 'keep_in_rotation'
     const db = getDatabase();
 
     const review = db.getDailyReview(id);
@@ -157,6 +157,61 @@ router.post('/:id/action', async (req: Request, res: Response) => {
       const nextDate = new Date(today);
       nextDate.setDate(today.getDate() + intervalDays);
       nextReviewDate = nextDate.toISOString().split('T')[0];
+    }
+
+    // 如果action是add_to_journal，关联到Journal
+    if (action === 'add_to_journal') {
+      let journal;
+      if (journalId) {
+        journal = db.getJournal(journalId);
+        if (!journal) {
+          return res.status(404).json({ success: false, error: 'Journal not found' });
+        }
+      } else if (journalDate) {
+        journal = db.getDailyJournal(journalDate);
+        if (!journal) {
+          const today = new Date(journalDate);
+          const title = today.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+          const newPage = db.createJournal({
+            title,
+            journalDate,
+            journalType: 'daily',
+          });
+          journal = db.getJournal(newPage.id);
+        }
+      } else {
+        // 默认使用今天的Daily Journal
+        const today = new Date().toISOString().split('T')[0];
+        journal = db.getDailyJournal(today);
+        if (!journal) {
+          const todayDate = new Date();
+          const title = todayDate.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+          const newPage = db.createJournal({
+            title,
+            journalDate: today,
+            journalType: 'daily',
+          });
+          journal = db.getJournal(newPage.id);
+        }
+      }
+
+      // 关联Highlight到Journal
+      db.linkHighlightToJournal(journal.id, review.highlightId);
+
+      // 获取Highlight详情
+      const highlight = db.getHighlight(review.highlightId);
+      if (highlight) {
+        // 关联Source到Journal
+        db.linkSourceToJournal(journal.id, highlight.sourceId);
+
+        // 在Journal中创建Highlight块
+        db.createBlock({
+          content: `> ${highlight.text}${highlight.note ? `\n\nNote: ${highlight.note}` : ''}`,
+          type: 'quote',
+          pageId: journal.id,
+          order: 0,
+        });
+      }
     }
 
     // 更新数据库

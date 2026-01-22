@@ -10,12 +10,15 @@ import Readwise from './pages/Readwise';
 import AI from './pages/AI';
 import Library from './pages/Library';
 import DailyReview from './pages/DailyReview';
+import Board from './pages/Board';
+import Journals from './pages/Journals';
 
 function App() {
   return (
     <Layout>
       <Routes>
         <Route path="/" element={<Home />} />
+        <Route path="/board/:id" element={<Board />} />
         <Route path="/editor" element={<Editor />} />
         <Route path="/blocks" element={<Blocks />} />
         <Route path="/logseq" element={<Logseq />} />
@@ -25,6 +28,8 @@ function App() {
         <Route path="/ai" element={<AI />} />
         <Route path="/library" element={<Library />} />
         <Route path="/daily-review" element={<DailyReview />} />
+        <Route path="/journals" element={<Journals />} />
+        <Route path="/journals/daily/:date" element={<Journals />} />
       </Routes>
     </Layout>
   );

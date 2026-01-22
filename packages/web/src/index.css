@@ -201,13 +201,62 @@
     transition-duration: 150ms;
   }
 
-  /* 卡片悬停效果 - Apple风格 */
+  /* 卡片悬停效果 - YouMind风格 */
   .card-hover {
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   }
 
   .card-hover:hover {
     transform: translateY(-2px);
-    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  }
+
+  /* YouMind风格按钮 */
+  .btn-youmind {
+    background-color: #1F2937;
+    color: white;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.2s;
+    border: none;
+    box-shadow: none;
+  }
+
+  .btn-youmind:hover {
+    background-color: #111827;
+    transform: scale(0.98);
+  }
+
+  .btn-youmind-outline {
+    background-color: white;
+    color: #1F2937;
+    border: 1px solid #E5E7EB;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.2s;
+  }
+
+  .btn-youmind-outline:hover {
+    background-color: #F9FAFB;
+  }
+
+  /* YouMind风格输入框 */
+  .input-youmind {
+    background-color: white;
+    border: 1px solid #E5E7EB;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 14px;
+    transition: all 0.2s;
+  }
+
+  .input-youmind:focus {
+    outline: none;
+    border-color: #1F2937;
+    box-shadow: 0 0 0 3px rgba(31, 41, 55, 0.1);
   }
 }

@@ -130,7 +130,7 @@ router.post('/article/:id/highlight', async (req: Request, res: Response) => {
 router.post('/article/:id/export', async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
-    const { pageId, includeHighlights, includeSummary } = req.body;
+    const { journalId, journalDate, includeHighlights, includeSummary } = req.body;
     const db = getDatabase();
 
     // 获取源文章
@@ -139,28 +139,64 @@ router.post('/article/:id/export', async (req: Request, res: Response) => {
       return res.status(404).json({ success: false, error: 'Article not found' });
     }
 
-    // 创建或获取页面
-    let page;
-    if (pageId) {
-      page = db.getPage(pageId);
-    }
-    if (!page) {
-      page = db.createPage({
-        title: source.title,
-        slug: `article-${id}-${Date.now()}`,
-        metadata: { sourceId: id, exportedAt: new Date().toISOString() },
-      });
+    // 确定Journal
+    let journal;
+    if (journalId) {
+      journal = db.getJournal(journalId);
+      if (!journal) {
+        return res.status(404).json({ success: false, error: 'Journal not found' });
+      }
+    } else if (journalDate) {
+      // 使用指定日期创建或获取Daily Journal
+      journal = db.getDailyJournal(journalDate);
+      if (!journal) {
+        const today = new Date(journalDate);
+        const title = today.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+        const newPage = db.createJournal({
+          title,
+          journalDate,
+          journalType: 'daily',
+        });
+        journal = db.getJournal(newPage.id);
+      }
+    } else {
+      // 默认使用今天的Daily Journal
+      const today = new Date().toISOString().split('T')[0];
+      journal = db.getDailyJournal(today);
+      if (!journal) {
+        const todayDate = new Date();
+        const title = todayDate.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+        const newPage = db.createJournal({
+          title,
+          journalDate: today,
+          journalType: 'daily',
+        });
+        journal = db.getJournal(newPage.id);
+      }
     }
 
+    // 关联Source到Journal
+    db.linkSourceToJournal(journal.id, id);
+
     // 创建主块（文章内容）
+    const summary = includeSummary ? db.getAISummary(id) : null;
+    let content = '';
+    if (summary) {
+      content += `## AI Summary\n\n${summary.summaryText}\n\n`;
+    }
+    content += `## ${source.title}\n\n`;
+    if (source.content) {
+      content += source.content;
+    }
+
     const mainBlock = db.createBlock({
-      content: includeSummary ? `## Summary\n\n${db.getAISummary(id)?.summaryText || ''}\n\n## Content\n\n${source.content || ''}` : source.content || '',
+      content,
       type: 'paragraph',
-      pageId: page.id,
+      pageId: journal.id,
       order: 0,
     });
 
-    // 如果包含高亮，创建高亮块
+    // 如果包含高亮，创建高亮块并关联
     if (includeHighlights) {
       const highlights = db.getHighlightsBySource(id);
       highlights.forEach((highlight, index) => {
@@ -168,13 +204,15 @@ router.post('/article/:id/export', async (req: Request, res: Response) => {
           content: `> ${highlight.text}${highlight.note ? `\n\nNote: ${highlight.note}` : ''}`,
           type: 'quote',
           parentId: mainBlock.id,
-          pageId: page.id,
+          pageId: journal.id,
           order: index,
         });
+        // 关联Highlight到Journal
+        db.linkHighlightToJournal(journal.id, highlight.id);
       });
     }
 
-    res.json({ success: true, data: { pageId: page.id, articleId: id, exportedAt: Date.now() } });
+    res.json({ success: true, data: { journalId: journal.id, articleId: id, exportedAt: Date.now() } });
   } catch (error) {
     console.error('Error exporting to journal:', error);
     res.status(500).json({ success: false, error: 'Failed to export to journal' });
