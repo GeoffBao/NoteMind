@@ -9,7 +9,6 @@ import {
   Sparkles,
   Menu,
   X,
-  ChevronDown,
   Calendar,
 } from 'lucide-react';
 import { Button } from './ui/button';
@@ -24,7 +23,6 @@ export default function Layout({ children }: LayoutProps) {
   const isLibrary = location.pathname === '/library';
   const isDailyReview = location.pathname === '/daily-review';
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [workspaceOpen, setWorkspaceOpen] = useState(false);
 
   // 这些页面使用全屏布局，不需要主Layout
   if (isLogseq || isLibrary || isDailyReview) {
@@ -45,13 +43,6 @@ export default function Layout({ children }: LayoutProps) {
   const secondaryNavItems = [
     { path: '/editor', label: '编辑器', icon: FileText },
     { path: '/readwise', label: 'Readwise', icon: BookOpen },
-  ];
-
-  // 用户工作空间链接（示例，实际应从配置读取）
-  const workspaceLinks = [
-    { name: 'Research', url: '#' },
-    { name: 'Finance', url: '#' },
-    { name: 'Archive', url: '#' },
   ];
 
   return (
@@ -110,39 +101,6 @@ export default function Layout({ children }: LayoutProps) {
               )}
             </Button>
           </div>
-
-          {/* 工作空间链接栏 - 可折叠 */}
-          {workspaceLinks.length > 0 && (
-            <div className="border-t">
-              <div className="flex items-center justify-between h-10 px-4">
-                <button
-                  onClick={() => setWorkspaceOpen(!workspaceOpen)}
-                  className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
-                >
-                  <span>工作空间</span>
-                  <ChevronDown
-                    className={cn(
-                      'h-3 w-3 transition-transform',
-                      workspaceOpen && 'rotate-180'
-                    )}
-                  />
-                </button>
-                {workspaceOpen && (
-                  <div className="flex items-center gap-4">
-                    {workspaceLinks.map((link) => (
-                      <a
-                        key={link.name}
-                        href={link.url}
-                        className="text-xs text-muted-foreground hover:text-foreground transition-colors"
-                      >
-                        {link.name}
-                      </a>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
 
           {/* 移动端菜单 */}
           {mobileMenuOpen && (
