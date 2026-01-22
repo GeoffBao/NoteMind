@@ -10,6 +10,7 @@ import {
   Menu,
   X,
   ChevronDown,
+  Calendar,
 } from 'lucide-react';
 import { Button } from './ui/button';
 
@@ -20,25 +21,30 @@ interface LayoutProps {
 export default function Layout({ children }: LayoutProps) {
   const location = useLocation();
   const isLogseq = location.pathname === '/logseq';
+  const isLibrary = location.pathname === '/library';
+  const isDailyReview = location.pathname === '/daily-review';
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [workspaceOpen, setWorkspaceOpen] = useState(false);
 
-  if (isLogseq) {
+  // 这些页面使用全屏布局，不需要主Layout
+  if (isLogseq || isLibrary || isDailyReview) {
     return <>{children}</>;
   }
 
   // 核心功能导航 - 始终显示
   const coreNavItems = [
     { path: '/', label: '首页', icon: Home, shortcut: '⌘H' },
-    { path: '/editor', label: '编辑器', icon: FileText, shortcut: '⌘E' },
+    { path: '/library', label: 'Library', icon: BookOpen, shortcut: '⌘L' },
+    { path: '/daily-review', label: 'Daily Review', icon: Calendar, shortcut: '⌘D' },
+    { path: '/logseq', label: 'Logseq', icon: FileText, shortcut: '⌘J' },
     { path: '/graph', label: '图谱', icon: Network, shortcut: '⌘G' },
     { path: '/ai', label: 'AI', icon: Sparkles, shortcut: '⌘K' },
   ];
 
   // 次要功能 - 可折叠
   const secondaryNavItems = [
-    { path: '/logseq', label: 'Logseq', icon: FileText },
-    { path: '/readwise', label: '阅读', icon: BookOpen },
+    { path: '/editor', label: '编辑器', icon: FileText },
+    { path: '/readwise', label: 'Readwise', icon: BookOpen },
   ];
 
   // 用户工作空间链接（示例，实际应从配置读取）

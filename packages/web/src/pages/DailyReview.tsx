@@ -85,62 +85,59 @@ export default function DailyReview() {
   const progress = reviews.length > 0 ? Math.round(((currentIndex + 1) / reviews.length) * 100) : 0;
 
   return (
-    <div className="flex h-screen overflow-hidden bg-[#f8f7f6] dark:bg-[#221910]">
-      {/* SideNavBar */}
-      <aside className="w-64 border-r border-[#e6e0db] dark:border-[#3d2e1f] flex flex-col justify-between p-6 bg-white dark:bg-[#2c2116]">
-        <div className="flex flex-col gap-8">
-          <div className="flex items-center gap-3">
-            <div className="bg-primary rounded-full size-10 flex items-center justify-center text-white">
-              <span className="material-symbols-outlined">psychology</span>
+    <div className="flex h-screen overflow-hidden bg-background-light dark:bg-background-dark text-gray-900 dark:text-white transition-colors duration-200">
+      {/* Sidebar Navigation - Mobile Reader设计 */}
+      <aside className="w-64 flex-shrink-0 border-r border-secondary-dark/30 bg-background-light dark:bg-background-dark flex flex-col justify-between p-4">
+        <div className="flex flex-col gap-6">
+          <div className="flex flex-col px-3">
+            <div className="flex items-center gap-2 mb-1">
+              <div className="size-6 bg-primary rounded flex items-center justify-center">
+                <span className="material-symbols-outlined text-white text-sm">edit_note</span>
+              </div>
+              <h1 className="text-xl font-bold font-display tracking-tight">NoteMind</h1>
             </div>
-            <div className="flex flex-col">
-              <h1 className="text-[#181411] dark:text-white text-lg font-bold leading-none">NoteMind</h1>
-              <p className="text-[#897561] dark:text-[#b5a08c] text-xs">Knowledge Manager</p>
-            </div>
+            <p className="text-accent-dark text-xs font-normal">Last synced: 2 mins ago</p>
           </div>
-          <nav className="flex flex-col gap-2">
+          <nav className="flex flex-col gap-1">
             <button
               onClick={() => navigate('/')}
-              className="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-[#f4f2f0] dark:hover:bg-[#3d2e1f] transition-colors"
+              className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-secondary-dark/10 dark:hover:bg-secondary-dark/50 transition-colors"
             >
-              <span className="material-symbols-outlined text-[#181411] dark:text-[#f4f2f0]">home</span>
-              <p className="text-sm font-medium">Home</p>
+              <span className="material-symbols-outlined text-gray-600 dark:text-white">schedule</span>
+              <p className="text-sm font-medium">Recent</p>
             </button>
             <button
               onClick={() => navigate('/library')}
-              className="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-[#f4f2f0] dark:hover:bg-[#3d2e1f] transition-colors"
+              className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-secondary-dark/10 dark:hover:bg-secondary-dark/50 transition-colors"
             >
-              <span className="material-symbols-outlined text-[#181411] dark:text-[#f4f2f0]">auto_stories</span>
-              <p className="text-sm font-medium">Library</p>
+              <span className="material-symbols-outlined text-gray-600 dark:text-white">auto_stories</span>
+              <p className="text-sm font-medium">Reading List</p>
             </button>
             <button
-              onClick={() => navigate('/library')}
-              className="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-[#f4f2f0] dark:hover:bg-[#3d2e1f] transition-colors"
+              className="flex items-center gap-3 px-3 py-2 rounded-lg bg-primary/10 dark:bg-secondary-dark text-primary dark:text-white"
             >
-              <span className="material-symbols-outlined text-[#181411] dark:text-[#f4f2f0]">rss_feed</span>
-              <p className="text-sm font-medium">RSS Feed</p>
+              <span className="material-symbols-outlined fill-icon">calendar_today</span>
+              <p className="text-sm font-medium">Daily Review</p>
             </button>
-            <div className="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-primary/10 text-primary active-nav">
-              <span className="material-symbols-outlined" style={{ fontVariationSettings: "'FILL' 1" }}>
-                calendar_today
-              </span>
-              <p className="text-sm font-bold">Daily Review</p>
-            </div>
+            <button className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-secondary-dark/10 dark:hover:bg-secondary-dark/50 transition-colors">
+              <span className="material-symbols-outlined text-gray-600 dark:text-white">stylus_note</span>
+              <p className="text-sm font-medium">Highlights</p>
+            </button>
           </nav>
           {/* Stats Section */}
           {stats && (
-            <div className="mt-4 flex flex-col gap-3">
-              <p className="text-[10px] uppercase tracking-widest text-[#897561] font-bold px-3">Performance</p>
-              <div className="flex flex-col gap-2 px-3">
-                <div className="flex flex-col gap-1 p-3 bg-background-light dark:bg-[#3d2e1f] rounded-lg border border-[#e6e0db] dark:border-[#4d3a28]">
-                  <p className="text-[#897561] text-[11px] font-medium uppercase">Total Highlights</p>
+            <div className="mt-4 flex flex-col gap-3 px-3">
+              <p className="text-[10px] uppercase tracking-widest text-accent-dark font-bold">Performance</p>
+              <div className="flex flex-col gap-2">
+                <div className="flex flex-col gap-1 p-3 bg-background-light dark:bg-secondary-dark rounded-lg border border-secondary-dark/30">
+                  <p className="text-accent-dark text-[11px] font-medium uppercase">Total Highlights</p>
                   <div className="flex items-end justify-between">
                     <p className="text-xl font-bold leading-none">{stats.totalHighlights.toLocaleString()}</p>
                     <p className="text-[#07880e] text-xs font-bold">+{stats.totalHighlightsChange}%</p>
                   </div>
                 </div>
-                <div className="flex flex-col gap-1 p-3 bg-background-light dark:bg-[#3d2e1f] rounded-lg border border-[#e6e0db] dark:border-[#4d3a28]">
-                  <p className="text-[#897561] text-[11px] font-medium uppercase">Current Streak</p>
+                <div className="flex flex-col gap-1 p-3 bg-background-light dark:bg-secondary-dark rounded-lg border border-secondary-dark/30">
+                  <p className="text-accent-dark text-[11px] font-medium uppercase">Current Streak</p>
                   <div className="flex items-end justify-between">
                     <p className="text-xl font-bold leading-none">{stats.currentStreak} Days</p>
                     <p className="text-[#07880e] text-xs font-bold">🔥</p>
@@ -150,11 +147,20 @@ export default function DailyReview() {
             </div>
           )}
         </div>
-        <div className="flex flex-col gap-1">
-          <button className="flex items-center gap-3 px-3 py-2 hover:bg-[#f4f2f0] dark:hover:bg-[#3d2e1f] rounded-lg">
-            <span className="material-symbols-outlined text-[#181411] dark:text-[#f4f2f0]">settings</span>
-            <p className="text-sm font-medium">Settings</p>
-          </button>
+        <div className="flex flex-col gap-4">
+          <Button className="flex items-center justify-center gap-2 w-full py-2.5 bg-primary text-white rounded-lg font-bold text-sm tracking-wide shadow-lg shadow-primary/20">
+            <span className="material-symbols-outlined text-sm">add_circle</span>
+            <span>New Capture</span>
+          </Button>
+          <div className="flex items-center gap-3 px-3 py-2">
+            <div className="w-8 h-8 rounded-full bg-secondary-dark flex items-center justify-center overflow-hidden">
+              <div className="w-full h-full bg-slate-300" />
+            </div>
+            <div className="flex flex-col">
+              <p className="text-xs font-bold">Alex Chen</p>
+              <p className="text-[10px] text-accent-dark uppercase tracking-wider">Pro Plan</p>
+            </div>
+          </div>
         </div>
       </aside>
 
@@ -165,24 +171,24 @@ export default function DailyReview() {
           {/* Progress Header */}
           <div className="flex flex-col gap-3 w-full max-w-xl mx-auto">
             <div className="flex gap-6 justify-between items-end">
-              <h2 className="text-2xl font-bold text-[#181411] dark:text-white">Daily Review</h2>
-              <p className="text-[#181411] dark:text-[#b5a08c] text-sm font-medium">
+              <h2 className="text-2xl font-bold font-display text-gray-900 dark:text-white">Daily Review</h2>
+              <p className="text-gray-900 dark:text-accent-dark text-sm font-medium">
                 {currentIndex + 1} of {reviews.length} Highlights
               </p>
             </div>
-            <div className="h-2 rounded-full bg-[#e6e0db] dark:bg-[#3d2e1f] overflow-hidden">
-              <div className="h-full bg-primary" style={{ width: `${progress}%` }} />
+            <div className="h-2 rounded-full bg-secondary-dark/20 dark:bg-secondary-dark overflow-hidden">
+              <div className="h-full bg-primary transition-all" style={{ width: `${progress}%` }} />
             </div>
-            <p className="text-[#897561] text-xs italic text-center">
+            <p className="text-accent-dark text-xs italic text-center font-display">
               "Reading is like breathing in, writing is like breathing out."
             </p>
           </div>
 
           {/* Card */}
           {loading ? (
-            <div className="text-center text-[#897561]">Loading...</div>
+            <div className="text-center text-accent-dark">Loading...</div>
           ) : currentReview ? (
-            <div className="bg-white dark:bg-[#2c2116] rounded-xl shadow-xl overflow-hidden border border-[#e6e0db] dark:border-[#3d2e1f]">
+            <div className="bg-white dark:bg-secondary-dark rounded-xl shadow-xl overflow-hidden border border-secondary-dark/30">
               <div className="grid grid-cols-1 md:grid-cols-3">
                 <div
                   className="h-64 md:h-full bg-center bg-no-repeat bg-cover"
@@ -194,16 +200,16 @@ export default function DailyReview() {
                       <span className="px-2 py-1 bg-primary/10 text-primary text-[10px] font-bold uppercase rounded tracking-wider">
                         Highlight {currentIndex + 1} of {reviews.length}
                       </span>
-                      <span className="material-symbols-outlined text-[#897561] cursor-pointer hover:text-primary">share</span>
+                      <span className="material-symbols-outlined text-accent-dark cursor-pointer hover:text-primary">share</span>
                     </div>
-                    <blockquote className="text-[#181411] dark:text-[#f4f2f0] text-2xl md:text-3xl font-medium leading-relaxed italic">
+                    <blockquote className="text-gray-900 dark:text-white text-2xl md:text-3xl font-medium leading-relaxed italic font-display">
                       "{currentReview.highlight.text}"
                     </blockquote>
                     <div className="flex flex-col gap-1 border-l-2 border-primary/30 pl-4 py-1">
-                      <p className="text-[#181411] dark:text-white text-base font-bold">
+                      <p className="text-gray-900 dark:text-white text-base font-bold font-display">
                         {currentReview.highlight.source.title}
                       </p>
-                      <p className="text-[#897561] dark:text-[#b5a08c] text-sm italic">
+                      <p className="text-accent-dark text-sm italic font-display">
                         {currentReview.highlight.source.author} • {currentReview.highlight.source.chapter}
                       </p>
                     </div>
@@ -213,7 +219,7 @@ export default function DailyReview() {
                     <Button
                       onClick={() => handleAction('discard')}
                       disabled={processing}
-                      className="flex-1 flex min-w-[120px] items-center justify-center gap-2 rounded-lg h-12 px-6 bg-[#f4f2f0] dark:bg-[#3d2e1f] hover:bg-[#e6e0db] dark:hover:bg-[#4d3a28] text-[#181411] dark:text-white text-sm font-bold transition-all border border-[#e6e0db] dark:border-[#4d3a28]"
+                      className="flex-1 flex min-w-[120px] items-center justify-center gap-2 rounded-lg h-12 px-6 bg-background-light dark:bg-secondary-dark hover:bg-secondary-dark/20 dark:hover:bg-secondary-dark/80 text-gray-900 dark:text-white text-sm font-bold transition-all border border-secondary-dark/30"
                     >
                       <span className="material-symbols-outlined text-base">delete</span>
                       <span>Discard</span>
@@ -221,7 +227,7 @@ export default function DailyReview() {
                     <Button
                       onClick={() => handleAction('add_to_journal')}
                       disabled={processing}
-                      className="flex-1 flex min-w-[120px] items-center justify-center gap-2 rounded-lg h-12 px-6 bg-white dark:bg-[#2c2116] hover:bg-primary/5 text-primary text-sm font-bold border-2 border-primary transition-all"
+                      className="flex-1 flex min-w-[120px] items-center justify-center gap-2 rounded-lg h-12 px-6 bg-white dark:bg-background-dark hover:bg-primary/5 text-primary text-sm font-bold border-2 border-primary transition-all"
                     >
                       <span className="material-symbols-outlined text-base">edit_note</span>
                       <span>Add to Journal</span>
@@ -239,12 +245,12 @@ export default function DailyReview() {
               </div>
             </div>
           ) : (
-            <div className="text-center text-[#897561]">No reviews for today</div>
+            <div className="text-center text-accent-dark">No reviews for today</div>
           )}
 
           {/* Footer Navigation */}
           {reviews.length > 0 && (
-            <div className="flex justify-center items-center gap-10 text-[#897561] dark:text-[#b5a08c]">
+            <div className="flex justify-center items-center gap-10 text-accent-dark">
               <button
                 onClick={() => setCurrentIndex(Math.max(0, currentIndex - 1))}
                 disabled={currentIndex === 0}
@@ -257,8 +263,8 @@ export default function DailyReview() {
                 {reviews.map((_, i) => (
                   <div
                     key={i}
-                    className={`size-2 rounded-full ${
-                      i === currentIndex ? 'bg-primary' : 'bg-[#e6e0db] dark:bg-[#3d2e1f]'
+                    className={`size-2 rounded-full transition-colors ${
+                      i === currentIndex ? 'bg-primary' : 'bg-secondary-dark/30'
                     }`}
                   />
                 ))}

@@ -45,6 +45,11 @@ export default {
           DEFAULT: 'hsl(var(--card))',
           foreground: 'hsl(var(--card-foreground))',
         },
+        // Mobile Reader专用颜色
+        'background-light': '#f8f7f6',
+        'background-dark': '#181411',
+        'secondary-dark': '#393028',
+        'accent-dark': '#b9ab9d',
         // Logseq专用颜色
         'logseq-bg-light': '#f6f8f6',
         'logseq-bg-dark': '#0a0c0a',
@@ -53,6 +58,7 @@ export default {
       },
       fontFamily: {
         sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],
+        display: ['Newsreader', 'serif'],
       },
       borderRadius: {
         lg: 'var(--radius)',

@@ -44,6 +44,7 @@ export default function Library() {
   const [summary, setSummary] = useState<AISummary | null>(null);
   const [status, setStatus] = useState<'inbox' | 'later' | 'archive'>('inbox');
   const [loading, setLoading] = useState(false);
+  const [filter, setFilter] = useState<'all' | 'voice' | 'books'>('all');
 
   // 加载内容列表
   useEffect(() => {
@@ -95,238 +96,249 @@ export default function Library() {
     }
   };
 
-  const handleStatusChange = async (cardId: string, newStatus: 'inbox' | 'later' | 'archive') => {
-    const response = await libraryApi.updateContentStatus(cardId, newStatus);
-    if (response.success) {
-      loadContent();
+  const formatTime = (timestamp: number) => {
+    const date = new Date(timestamp);
+    const now = new Date();
+    const diff = now.getTime() - date.getTime();
+    const hours = Math.floor(diff / 3600000);
+    const days = Math.floor(hours / 24);
+    
+    if (days === 0) {
+      return date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+    } else if (days === 1) {
+      return 'Yesterday';
+    } else {
+      return `${days} days ago`;
     }
   };
 
   return (
-    <div className="h-screen flex flex-col bg-[#f6f6f8] dark:bg-[#101622] overflow-hidden">
-      {/* Top Navigation Bar */}
-      <header className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 px-6 py-3 bg-white dark:bg-[#101622] h-16 shrink-0 z-20">
-        <div className="flex items-center gap-8">
-          <div className="flex items-center gap-3">
-            <div className="size-8 bg-primary rounded-lg flex items-center justify-center text-white">
-              <span className="material-symbols-outlined !text-xl">auto_stories</span>
+    <div className="flex h-screen w-full overflow-hidden bg-background-light dark:bg-background-dark text-gray-900 dark:text-white transition-colors duration-200">
+      {/* Sidebar Navigation - Mobile Reader设计 */}
+      <aside className="w-64 flex-shrink-0 border-r border-secondary-dark/30 bg-background-light dark:bg-background-dark flex flex-col justify-between p-4">
+        <div className="flex flex-col gap-6">
+          <div className="flex flex-col px-3">
+            <div className="flex items-center gap-2 mb-1">
+              <div className="size-6 bg-primary rounded flex items-center justify-center">
+                <span className="material-symbols-outlined text-white text-sm">edit_note</span>
+              </div>
+              <h1 className="text-xl font-bold font-display tracking-tight">NoteMind</h1>
             </div>
-            <h2 className="text-lg font-bold leading-tight tracking-tight">NoteMind</h2>
+            <p className="text-accent-dark text-xs font-normal">Last synced: 2 mins ago</p>
           </div>
-          <nav className="hidden md:flex items-center gap-6">
-            <a className="text-primary text-sm font-semibold" href="#">Library</a>
-            <a className="text-slate-500 dark:text-slate-400 text-sm font-medium hover:text-primary transition-colors" href="/logseq">Journal</a>
-            <a className="text-slate-500 dark:text-slate-400 text-sm font-medium hover:text-primary transition-colors" href="/graph">Graph</a>
+          <nav className="flex flex-col gap-1">
+            <button
+              onClick={() => setStatus('inbox')}
+              className={`flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${
+                status === 'inbox'
+                  ? 'bg-primary/10 dark:bg-secondary-dark text-primary dark:text-white'
+                  : 'hover:bg-secondary-dark/10 dark:hover:bg-secondary-dark/50'
+              }`}
+            >
+              <span className="material-symbols-outlined text-gray-600 dark:text-white">schedule</span>
+              <p className="text-sm font-medium">Recent</p>
+            </button>
+            <button className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-secondary-dark/10 dark:hover:bg-secondary-dark/50 transition-colors">
+              <span className="material-symbols-outlined text-gray-600 dark:text-white">mic</span>
+              <p className="text-sm font-medium">Voice Notes</p>
+            </button>
+            <button
+              className="flex items-center gap-3 px-3 py-2 rounded-lg bg-primary/10 dark:bg-secondary-dark text-primary dark:text-white"
+            >
+              <span className="material-symbols-outlined fill-icon">auto_stories</span>
+              <p className="text-sm font-medium">Reading List</p>
+            </button>
+            <button className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-secondary-dark/10 dark:hover:bg-secondary-dark/50 transition-colors">
+              <span className="material-symbols-outlined text-gray-600 dark:text-white">stylus_note</span>
+              <p className="text-sm font-medium">Highlights</p>
+            </button>
+            <button className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-secondary-dark/10 dark:hover:bg-secondary-dark/50 transition-colors">
+              <span className="material-symbols-outlined text-gray-600 dark:text-white">sell</span>
+              <p className="text-sm font-medium">Tags</p>
+            </button>
           </nav>
         </div>
-        <div className="flex items-center gap-4 flex-1 justify-end max-w-2xl">
-          <div className="relative w-full max-w-sm">
-            <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 !text-lg">search</span>
-            <Input
-              className="w-full h-10 pl-10 pr-4 rounded-lg bg-slate-100 dark:bg-slate-800 border-none text-sm focus:ring-2 focus:ring-primary/50"
-              placeholder="Search knowledge..."
-            />
-          </div>
-          <Button className="bg-primary hover:bg-primary/90 text-white px-4 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-2">
-            <span className="material-symbols-outlined !text-lg">bolt</span>
-            <span>Upgrade</span>
+        <div className="flex flex-col gap-4">
+          <Button className="flex items-center justify-center gap-2 w-full py-2.5 bg-primary text-white rounded-lg font-bold text-sm tracking-wide shadow-lg shadow-primary/20">
+            <span className="material-symbols-outlined text-sm">add_circle</span>
+            <span>New Capture</span>
           </Button>
-          <div className="h-8 w-8 rounded-full bg-slate-300 dark:bg-slate-700 border border-slate-200 dark:border-slate-700" />
+          <div className="flex items-center gap-3 px-3 py-2">
+            <div className="w-8 h-8 rounded-full bg-secondary-dark flex items-center justify-center overflow-hidden">
+              <div className="w-full h-full bg-slate-300" />
+            </div>
+            <div className="flex flex-col">
+              <p className="text-xs font-bold">Alex Chen</p>
+              <p className="text-[10px] text-accent-dark uppercase tracking-wider">Pro Plan</p>
+            </div>
+          </div>
         </div>
-      </header>
+      </aside>
 
-      <div className="flex h-[calc(100vh-64px)] overflow-hidden">
-        {/* Column 1: SideNavBar */}
-        <aside className="w-64 border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-[#101622] flex flex-col justify-between p-4 shrink-0">
-          <div className="flex flex-col gap-6">
-            <div>
-              <h3 className="px-3 text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Workspace</h3>
-              <div className="flex flex-col gap-1">
-                <button
-                  onClick={() => setStatus('inbox')}
-                  className={`flex items-center gap-3 px-3 py-2 rounded-lg ${
-                    status === 'inbox' ? 'bg-primary/10 text-primary' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
-                  }`}
-                >
-                  <span className="material-symbols-outlined !text-xl">inbox</span>
-                  <p className="text-sm font-semibold">In-box</p>
-                </button>
-                <button
-                  onClick={() => setStatus('later')}
-                  className={`flex items-center gap-3 px-3 py-2 rounded-lg ${
-                    status === 'later' ? 'bg-primary/10 text-primary' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
-                  }`}
-                >
-                  <span className="material-symbols-outlined !text-xl">schedule</span>
-                  <p className="text-sm font-medium">Later</p>
-                </button>
-                <button
-                  onClick={() => setStatus('archive')}
-                  className={`flex items-center gap-3 px-3 py-2 rounded-lg ${
-                    status === 'archive' ? 'bg-primary/10 text-primary' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
-                  }`}
-                >
-                  <span className="material-symbols-outlined !text-xl">archive</span>
-                  <p className="text-sm font-medium">Archive</p>
-                </button>
-              </div>
-            </div>
-            <div>
-              <div className="flex items-center justify-between px-3 mb-2">
-                <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider">RSS Feeds</h3>
-                <span className="material-symbols-outlined !text-sm cursor-pointer hover:text-primary transition-colors">add_circle</span>
-              </div>
-              <div className="flex flex-col gap-1">
-                <div className="flex items-center gap-3 px-3 py-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg cursor-pointer">
-                  <span className="material-symbols-outlined !text-lg text-orange-500">rss_feed</span>
-                  <p className="text-sm font-medium truncate">The Verge</p>
-                </div>
-                <div className="flex items-center gap-3 px-3 py-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg cursor-pointer">
-                  <span className="material-symbols-outlined !text-lg text-green-500">rss_feed</span>
-                  <p className="text-sm font-medium truncate">Medium Tech</p>
-                </div>
-                <div className="flex items-center gap-3 px-3 py-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg cursor-pointer">
-                  <span className="material-symbols-outlined !text-lg text-blue-500">rss_feed</span>
-                  <p className="text-sm font-medium truncate">Substack Focus</p>
-                </div>
-              </div>
+      {/* Main Workspace Area */}
+      <main className="flex-1 flex flex-col min-w-0">
+        {/* Top Header */}
+        <header className="h-16 border-b border-secondary-dark/30 flex items-center justify-between px-6 gap-4">
+          <div className="flex-1 max-w-2xl">
+            <div className="relative group">
+              <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-accent-dark">search</span>
+              <Input
+                className="w-full bg-secondary-dark/10 dark:bg-secondary-dark border-none rounded-lg py-2 pl-10 pr-4 text-sm focus:ring-1 focus:ring-primary/50 text-gray-900 dark:text-white placeholder:text-accent-dark"
+                placeholder="Search voice notes, highlights, or tags..."
+              />
             </div>
           </div>
-          <div className="flex flex-col gap-2">
-            <div className="flex items-center gap-3 px-3 py-2 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white cursor-pointer transition-colors">
-              <span className="material-symbols-outlined !text-xl">settings</span>
-              <p className="text-sm font-medium">Settings</p>
-            </div>
-            <div className="flex items-center gap-3 px-3 py-2 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white cursor-pointer transition-colors">
-              <span className="material-symbols-outlined !text-xl">help</span>
-              <p className="text-sm font-medium">Help Center</p>
-            </div>
+          <div className="flex items-center gap-3">
+            <button className="p-2 rounded-lg hover:bg-secondary-dark/20 text-gray-600 dark:text-white">
+              <span className="material-symbols-outlined">sync</span>
+            </button>
+            <button className="p-2 rounded-lg hover:bg-secondary-dark/20 text-gray-600 dark:text-white">
+              <span className="material-symbols-outlined">settings</span>
+            </button>
           </div>
-        </aside>
+        </header>
 
-        {/* Column 2: Article Feed */}
-        <main className="w-96 border-r border-slate-200 dark:border-slate-800 flex flex-col bg-slate-50/50 dark:bg-[#101622]/50 shrink-0">
-          <div className="p-4 flex items-center justify-between border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-[#101622]">
-            <h2 className="text-lg font-bold">Recent Content</h2>
-            <span className="material-symbols-outlined !text-xl text-slate-400">filter_list</span>
-          </div>
-          <div className="flex-1 overflow-y-auto p-4 space-y-4">
-            {loading ? (
-              <div className="text-center text-slate-500">Loading...</div>
-            ) : (
-              contentCards.map((card) => (
-                <div
-                  key={card.id}
-                  onClick={() => setSelectedCard(card)}
-                  className={`group bg-white dark:bg-slate-800/50 p-3 rounded-xl border transition-all cursor-pointer ${
-                    selectedCard?.id === card.id ? 'border-primary/40 shadow-sm' : 'border-transparent hover:border-slate-200 dark:hover:border-slate-700'
+        {/* Content Split View */}
+        <div className="flex-1 flex overflow-hidden">
+          {/* Content Feed (Middle Pane) */}
+          <section className="w-80 border-r border-secondary-dark/30 flex flex-col bg-background-light/50 dark:bg-background-dark/50">
+            <div className="p-4 border-b border-secondary-dark/10">
+              <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
+                <button
+                  onClick={() => setFilter('all')}
+                  className={`flex h-7 shrink-0 items-center justify-center gap-1 rounded-full px-3 text-xs font-medium transition-colors ${
+                    filter === 'all'
+                      ? 'bg-primary text-white'
+                      : 'bg-secondary-dark/10 dark:bg-secondary-dark text-gray-700 dark:text-white'
                   }`}
                 >
+                  All
+                </button>
+                <button
+                  onClick={() => setFilter('voice')}
+                  className={`flex h-7 shrink-0 items-center justify-center gap-1 rounded-full px-3 text-xs font-medium transition-colors ${
+                    filter === 'voice'
+                      ? 'bg-primary text-white'
+                      : 'bg-secondary-dark/10 dark:bg-secondary-dark text-gray-700 dark:text-white'
+                  }`}
+                >
+                  Voice
+                </button>
+                <button
+                  onClick={() => setFilter('books')}
+                  className={`flex h-7 shrink-0 items-center justify-center gap-1 rounded-full px-3 text-xs font-medium transition-colors ${
+                    filter === 'books'
+                      ? 'bg-primary text-white'
+                      : 'bg-secondary-dark/10 dark:bg-secondary-dark text-gray-700 dark:text-white'
+                  }`}
+                >
+                  Books
+                </button>
+              </div>
+            </div>
+            <div className="flex-1 overflow-y-auto p-3 space-y-3">
+              {loading ? (
+                <div className="text-center text-accent-dark">Loading...</div>
+              ) : (
+                contentCards.map((card) => (
                   <div
-                    className="aspect-video w-full rounded-lg bg-cover bg-center mb-3"
-                    style={{ backgroundImage: `url(${card.imageUrl})` }}
-                  />
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2 mb-1">
-                      {selectedCard?.id === card.id && (
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-primary bg-primary/10 px-1.5 py-0.5 rounded">Selected</span>
-                      )}
-                      <span className="text-[10px] font-medium text-slate-400 uppercase tracking-wider">
-                        {card.sourceType} • {card.readTime} min read
+                    key={card.id}
+                    onClick={() => setSelectedCard(card)}
+                    className={`p-4 rounded-xl cursor-pointer transition-colors ${
+                      selectedCard?.id === card.id
+                        ? 'bg-white dark:bg-secondary-dark border-l-4 border-primary shadow-sm'
+                        : 'hover:bg-white dark:hover:bg-secondary-dark/40 border border-transparent'
+                    }`}
+                  >
+                    <div className="flex justify-between items-start mb-2">
+                      <span className="text-[10px] font-bold uppercase tracking-widest text-primary">
+                        {card.sourceType === 'medium' ? 'Web Clipping' : card.sourceType === 'substack' ? 'Article' : 'Book Quote'}
                       </span>
+                      <span className="text-[10px] text-accent-dark">{formatTime(card.createdAt)}</span>
                     </div>
-                    <h3 className="text-sm font-bold leading-snug">{card.title}</h3>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-2">{card.excerpt}</p>
+                    <h3 className="font-bold text-sm leading-snug mb-2 font-display">{card.title}</h3>
+                    <p className="text-xs text-accent-dark line-clamp-2 italic">{card.excerpt}</p>
+                  </div>
+                ))
+              )}
+            </div>
+          </section>
+
+          {/* Reading Pane (Right Pane) */}
+          <section className="flex-1 overflow-y-auto bg-white dark:bg-background-dark/30">
+            {article ? (
+              <div className="max-w-2xl mx-auto px-12 py-16">
+                {/* Breadcrumbs */}
+                <div className="flex items-center gap-2 text-xs font-medium text-accent-dark mb-8">
+                  <a className="hover:text-primary" href="#">Reading List</a>
+                  <span className="material-symbols-outlined text-[14px]">chevron_right</span>
+                  <span className="text-gray-900 dark:text-white">{article.title}</span>
+                </div>
+
+                {/* Content Title */}
+                <h2 className="text-4xl font-bold font-display leading-tight mb-4">{article.title}</h2>
+                <div className="flex items-center gap-4 mb-10 pb-6 border-b border-secondary-dark/10">
+                  <div className="flex items-center gap-2">
+                    <span className="material-symbols-outlined text-primary text-sm">link</span>
+                    <span className="text-xs text-accent-dark font-medium">Source: {article.sourceType}</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="material-symbols-outlined text-accent-dark text-sm">event</span>
+                    <span className="text-xs text-accent-dark font-medium">Saved on {article.date}</span>
                   </div>
                 </div>
-              ))
-            )}
-          </div>
-        </main>
 
-        {/* Column 3: Reader View */}
-        <section className="flex-1 flex flex-col bg-white dark:bg-[#0c111d] relative overflow-hidden">
-          {article ? (
-            <>
-              {/* Reader Toolbar */}
-              <div className="h-14 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between px-6 shrink-0 z-10 bg-white/80 dark:bg-[#101622]/80 backdrop-blur-md">
-                <div className="flex items-center gap-1">
-                  <button className="p-2 text-slate-500 hover:text-primary rounded-lg transition-colors">
-                    <span className="material-symbols-outlined !text-xl">text_increase</span>
-                  </button>
-                  <button className="p-2 text-slate-500 hover:text-primary rounded-lg transition-colors">
-                    <span className="material-symbols-outlined !text-xl">format_size</span>
-                  </button>
-                  <div className="w-px h-6 bg-slate-200 dark:bg-slate-700 mx-1" />
-                  <button className="p-2 text-slate-500 hover:text-primary rounded-lg transition-colors">
-                    <span className="material-symbols-outlined !text-xl">light_mode</span>
-                  </button>
-                  <button className="p-2 text-slate-500 hover:text-primary rounded-lg transition-colors">
-                    <span className="material-symbols-outlined !text-xl">share</span>
-                  </button>
+                {/* Reading Content */}
+                <div className="prose dark:prose-invert max-w-none text-lg leading-relaxed font-display text-gray-800 dark:text-gray-200">
+                  {article.highlights.length > 0 && (
+                    <div className="my-8 p-6 bg-primary/10 border-l-4 border-primary rounded-r-lg relative group">
+                      <div className="absolute -left-10 top-2 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col gap-2">
+                        <button className="size-6 rounded-full bg-primary text-white flex items-center justify-center">
+                          <span className="material-symbols-outlined text-xs">edit</span>
+                        </button>
+                        <button className="size-6 rounded-full bg-secondary-dark text-white flex items-center justify-center">
+                          <span className="material-symbols-outlined text-xs">share</span>
+                        </button>
+                      </div>
+                      <p className="italic text-xl leading-normal text-gray-900 dark:text-white">
+                        "{article.highlights[0].text}"
+                      </p>
+                    </div>
+                  )}
+                  <div
+                    dangerouslySetInnerHTML={{
+                      __html: article.content
+                        .replace(/\n\n/g, '</p><p class="mb-6">')
+                        .replace(/^/, '<p class="mb-6">')
+                        .replace(/$/, '</p>')
+                        .replace(/## (.*)/g, '<h2 class="text-2xl font-bold mt-8 mb-4">$1</h2>'),
+                    }}
+                  />
                 </div>
-                <div className="flex items-center gap-3">
+
+                {/* Footer Action Bar */}
+                <div className="mt-20 flex items-center justify-center gap-4">
+                  <Button className="flex items-center gap-2 px-6 py-3 rounded-full bg-secondary-dark text-white text-sm font-bold hover:bg-secondary-dark/80 transition-all">
+                    <span className="material-symbols-outlined text-sm">edit</span>
+                    Annotate
+                  </Button>
                   <Button
                     onClick={handleExportToJournal}
-                    className="flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-lg text-sm font-bold shadow-lg shadow-primary/20 hover:scale-[1.02] transition-transform"
+                    className="flex items-center gap-2 px-6 py-3 rounded-full bg-primary text-white text-sm font-bold hover:opacity-90 transition-all shadow-lg shadow-primary/20"
                   >
-                    <span className="material-symbols-outlined !text-lg">edit_note</span>
-                    <span>Export to Journal</span>
+                    <span className="material-symbols-outlined text-sm">ios_share</span>
+                    Export Highlight
                   </Button>
                 </div>
               </div>
-
-              {/* Content Container */}
-              <div className="flex-1 overflow-y-auto px-10 pb-20">
-                <article className="max-w-2xl mx-auto py-12">
-                  {/* AI Summary Card */}
-                  {summary && (
-                    <div className="mb-12 p-6 rounded-2xl bg-slate-100/80 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 backdrop-blur-sm relative">
-                      <div className="flex items-center gap-2 mb-4 text-primary">
-                        <span className="material-symbols-outlined !text-xl">smart_toy</span>
-                        <span className="text-xs font-bold uppercase tracking-widest">AI Summary</span>
-                      </div>
-                      <ul className="space-y-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                        {summary.summaryText.split('\n').map((line, i) => (
-                          <li key={i} className="flex gap-3">
-                            <span className="text-primary mt-1">•</span>
-                            <span>{line.replace(/^•\s*/, '')}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-
-                  {/* Article Body */}
-                  <header className="mb-10">
-                    <h1 className="text-4xl font-bold leading-tight mb-4">{article.title}</h1>
-                    <div className="flex items-center gap-3 text-slate-500 dark:text-slate-400 text-sm">
-                      <span>By {article.author}</span>
-                      <span>•</span>
-                      <span>{article.date}</span>
-                    </div>
-                  </header>
-                  <div
-                    className="space-y-6 text-lg leading-relaxed text-slate-700 dark:text-slate-300 tracking-tight"
-                    dangerouslySetInnerHTML={{
-                      __html: article.content
-                        .replace(/(Tools for Thought|Agents of Thought)/g, '<span class="highlight-yellow">$1</span>')
-                        .replace(/\n\n/g, '</p><p>')
-                        .replace(/^/, '<p>')
-                        .replace(/$/, '</p>')
-                        .replace(/## (.*)/g, '<h2 class="text-2xl font-bold text-slate-900 dark:text-white pt-4">$1</h2>'),
-                    }}
-                  />
-                </article>
+            ) : (
+              <div className="flex-1 flex items-center justify-center text-accent-dark">
+                <p>选择一个内容开始阅读</p>
               </div>
-            </>
-          ) : (
-            <div className="flex-1 flex items-center justify-center text-slate-500">
-              <p>选择一个内容开始阅读</p>
-            </div>
-          )}
-        </section>
-      </div>
+            )}
+          </section>
+        </div>
+      </main>
     </div>
   );
 }
