@@ -113,7 +113,7 @@ export interface WhiteboardEdge {
 export interface GraphNode {
   id: string;
   label: string;
-  type: 'page' | 'block' | 'tag';
+  type: 'page' | 'block' | 'tag' | 'journal' | 'note' | 'source' | 'creation';
   group?: number;
 }
 

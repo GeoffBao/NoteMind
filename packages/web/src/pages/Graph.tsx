@@ -1,84 +1,111 @@
-import { useState, useEffect } from 'react';
-import { Page, Link } from '@notemind/shared';
-import KnowledgeGraph from '@/components/graph/KnowledgeGraph';
+import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
+import ModuleNavBar from '@/components/ModuleNavBar';
+import KnowledgeGraph from '@/components/graph/KnowledgeGraph';
+import { graphApi, type GraphNode, type GraphEdge } from '@/services/api';
+import { Button } from '@/components/ui/button';
+import { BookOpen, FileText } from 'lucide-react';
 
 export default function Graph() {
   const navigate = useNavigate();
-  const [pages, setPages] = useState<Page[]>([]);
-  const [links, setLinks] = useState<Link[]>([]);
+  const [nodes, setNodes] = useState<GraphNode[]>([]);
+  const [edges, setEdges] = useState<GraphEdge[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [includeJournals, setIncludeJournals] = useState(true);
+  const [includeNotes, setIncludeNotes] = useState(true);
 
-  // 初始化示例数据
+  const fetchGraph = useCallback(() => {
+    setLoading(true);
+    graphApi
+      .getGraph({ includeJournals, includeNotes })
+      .then((res) => {
+        if (res.success && res.data) {
+          setNodes(res.data.nodes);
+          setEdges(res.data.edges);
+        }
+      })
+      .finally(() => setLoading(false));
+  }, [includeJournals, includeNotes]);
+
   useEffect(() => {
-    const examplePages: Page[] = [
-      {
-        id: 'page-1',
-        title: '知识管理',
-        slug: 'knowledge-management',
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      },
-      {
-        id: 'page-2',
-        title: '双向链接',
-        slug: 'bidirectional-links',
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      },
-      {
-        id: 'page-3',
-        title: '块引用',
-        slug: 'block-references',
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      },
-    ];
-
-    const exampleLinks: Link[] = [
-      {
-        id: 'link-1',
-        sourceId: 'page-1',
-        targetId: 'page-2',
-        sourceType: 'page',
-        targetType: 'page',
-        createdAt: new Date(),
-      },
-      {
-        id: 'link-2',
-        sourceId: 'page-1',
-        targetId: 'page-3',
-        sourceType: 'page',
-        targetType: 'page',
-        createdAt: new Date(),
-      },
-    ];
-
-    setPages(examplePages);
-    setLinks(exampleLinks);
-  }, []);
+    fetchGraph();
+  }, [fetchGraph]);
 
   const handleNodeClick = (nodeId: string) => {
-    const page = pages.find((p) => p.id === nodeId);
-    if (page) {
-      navigate(`/logseq?page=${page.slug}`);
+    const node = nodes.find((n) => n.id === nodeId);
+    if (!node) return;
+    if (node.type === 'journal') {
+      navigate('/journals');
+      return;
     }
+    if (node.type === 'note') {
+      navigate('/notes');
+      return;
+    }
+    if (node.type === 'source') {
+      navigate('/library');
+      return;
+    }
+    if (node.type === 'creation') {
+      navigate('/');
+      return;
+    }
+    navigate('/notes');
   };
 
   return (
     <div className="h-screen flex flex-col">
-      <div className="border-b p-4">
-        <h1 className="text-2xl font-bold">知识图谱</h1>
-        <p className="text-sm text-muted-foreground mt-1">
-          基于双向链接自动生成的知识网络
-        </p>
+      <ModuleNavBar />
+      <div className="border-b flex-shrink-0 flex flex-wrap items-center justify-between gap-4 p-4 bg-background">
+        <div className="flex items-center gap-4 min-w-0">
+          <h1 className="text-xl font-bold truncate">知识图谱</h1>
+          <p className="text-sm text-muted-foreground hidden md:inline truncate">
+            建立所有知识的连接关系 · 可切换是否包含 Journals / Notes
+          </p>
+        </div>
+        <div className="flex items-center gap-2 flex-shrink-0">
+          <Button
+            variant={includeJournals ? 'default' : 'outline'}
+            size="sm"
+            onClick={() => setIncludeJournals((v) => !v)}
+            title="包含 Journals（日记）"
+          >
+            <BookOpen className="h-4 w-4 mr-1" />
+            Journals
+          </Button>
+          <Button
+            variant={includeNotes ? 'default' : 'outline'}
+            size="sm"
+            onClick={() => setIncludeNotes((v) => !v)}
+            title="包含 Notes（笔记）"
+          >
+            <FileText className="h-4 w-4 mr-1" />
+            Notes
+          </Button>
+          <Button variant="outline" size="sm" onClick={fetchGraph} disabled={loading}>
+            {loading ? '加载…' : '刷新'}
+          </Button>
+        </div>
       </div>
-      <div className="flex-1">
-        <KnowledgeGraph
-          pages={pages}
-          links={links}
-          onNodeClick={handleNodeClick}
-        />
-      </div>
+      <main className="flex-1 min-h-0">
+        {loading ? (
+          <div className="h-full flex items-center justify-center text-muted-foreground">
+            加载图谱…
+          </div>
+        ) : nodes.length === 0 ? (
+          <div className="h-full flex flex-col items-center justify-center gap-2 text-muted-foreground">
+            <p>暂无节点</p>
+            <p className="text-sm">
+              关闭 Journals / Notes 时，仅展示 Sources、Creations 及其连接；开启后纳入日记与笔记。
+            </p>
+          </div>
+        ) : (
+          <KnowledgeGraph
+            graphData={{ nodes, edges }}
+            onNodeClick={handleNodeClick}
+          />
+        )}
+      </main>
     </div>
   );
 }

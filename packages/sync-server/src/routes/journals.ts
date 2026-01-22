@@ -60,14 +60,30 @@ router.get('/daily/:date', async (req: Request, res: Response) => {
     const linkedSources = db.getJournalLinkedSources(journal.id);
     const linkedHighlights = db.getJournalLinkedHighlights(journal.id);
 
+    // 确保返回的数据格式正确
+    const responseData = {
+      id: journal.id,
+      title: journal.title || 'Untitled Journal',
+      slug: journal.slug || `journal-${date}`,
+      journalDate: journal.journalDate || date,
+      journalType: journal.journalType || 'daily',
+      createdAt: journal.createdAt instanceof Date ? journal.createdAt.getTime() : (journal.createdAt || Date.now()),
+      updatedAt: journal.updatedAt instanceof Date ? journal.updatedAt.getTime() : (journal.updatedAt || Date.now()),
+      blocks: blocks || [],
+      linkedSources: linkedSources || [],
+      linkedHighlights: linkedHighlights || [],
+    };
+
+    console.log('Sending journal response:', {
+      id: responseData.id,
+      title: responseData.title,
+      journalDate: responseData.journalDate,
+      blocksCount: responseData.blocks.length,
+    });
+
     res.json({
       success: true,
-      data: {
-        ...journal,
-        blocks,
-        linkedSources,
-        linkedHighlights,
-      },
+      data: responseData,
     });
   } catch (error) {
     console.error('Error fetching daily journal:', error);

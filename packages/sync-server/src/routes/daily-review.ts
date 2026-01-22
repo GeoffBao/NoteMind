@@ -208,6 +208,7 @@ router.post('/:id/action', async (req: Request, res: Response) => {
         db.createBlock({
           content: `> ${highlight.text}${highlight.note ? `\n\nNote: ${highlight.note}` : ''}`,
           type: 'quote',
+          parentId: null,
           pageId: journal.id,
           order: 0,
         });
@@ -218,7 +219,7 @@ router.post('/:id/action', async (req: Request, res: Response) => {
     db.updateDailyReview(id, {
       status: action === 'discard' ? 'discarded' : action === 'add_to_journal' ? 'reviewed' : 'kept',
       reviewedAt: Date.now(),
-      nextReviewDate,
+      ...(nextReviewDate != null && { nextReviewDate }),
       intervalDays,
       repetitionCount,
     });

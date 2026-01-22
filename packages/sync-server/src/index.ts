@@ -124,11 +124,15 @@ import libraryRouter from './routes/library.js';
 import readerRouter from './routes/reader.js';
 import dailyReviewRouter from './routes/daily-review.js';
 import journalsRouter from './routes/journals.js';
+import whiteboardRouter from './routes/whiteboard.js';
+import graphRouter from './routes/graph.js';
 
 app.use('/api/library', libraryRouter);
 app.use('/api/reader', readerRouter);
 app.use('/api/daily-review', dailyReviewRouter);
 app.use('/api/journals', journalsRouter);
+app.use('/api/whiteboard', whiteboardRouter);
+app.use('/api/graph', graphRouter);
 
 app.get('/health', (req, res) => {
   res.json({ status: 'ok', clients: clients.size });

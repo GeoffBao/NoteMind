@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Page, Block, Link, createBlock } from '@notemind/shared';
+import ModuleNavBar from '@/components/ModuleNavBar';
 import LogseqSidebar from '@/components/logseq/LogseqSidebar';
 import LogseqHeader from '@/components/logseq/LogseqHeader';
 import LogseqContent from '@/components/logseq/LogseqContent';
@@ -124,14 +125,14 @@ export default function Logseq() {
 
   return (
     <div className="h-screen flex flex-col bg-white dark:bg-[#0a0c0a] overflow-hidden">
+      <ModuleNavBar />
       <LogseqHeader
         breadcrumbs={[
-          { label: 'Journals', href: '#' },
+          { label: 'Notes', href: '#' },
           { label: selectedPage?.title || 'Untitled' },
         ]}
       />
-
-      <div className="flex-1 flex overflow-hidden">
+      <div className="flex-1 flex overflow-hidden min-h-0">
         <LogseqSidebar
           pages={pages}
           selectedPageId={selectedPageId || undefined}

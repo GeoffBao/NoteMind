@@ -5,14 +5,26 @@ import { Button } from '@/components/ui/button';
 import { Search, ZoomIn, ZoomOut, RotateCcw } from 'lucide-react';
 
 interface KnowledgeGraphProps {
-  pages: Page[];
-  links: Link[];
+  pages?: Page[];
+  links?: Link[];
+  graphData?: { nodes: GraphNode[]; edges: GraphEdge[] };
   onNodeClick?: (nodeId: string) => void;
 }
 
+const NODE_COLORS: Record<string, string> = {
+  page: '#3b82f6',
+  block: '#10b981',
+  tag: '#8b5cf6',
+  journal: '#f59e0b',
+  note: '#06b6d4',
+  source: '#ec4899',
+  creation: '#22c55e',
+};
+
 export default function KnowledgeGraph({
-  pages,
-  links,
+  pages = [],
+  links = [],
+  graphData,
   onNodeClick,
 }: KnowledgeGraphProps) {
   const graphRef = useRef<any>();
@@ -20,19 +32,12 @@ export default function KnowledgeGraph({
   const [highlightNodes, setHighlightNodes] = useState<Set<string>>(new Set());
   const [highlightLinks, setHighlightLinks] = useState<Set<string>>(new Set());
 
-  // 构建图谱数据
-  const nodes: GraphNode[] = pages.map((page) => ({
-    id: page.id,
-    label: page.title,
-    type: 'page',
-    group: 1,
-  }));
-
-  const edges: GraphEdge[] = links.map((link) => ({
-    source: link.sourceId,
-    target: link.targetId,
-    value: 1,
-  }));
+  const nodes: GraphNode[] = graphData
+    ? graphData.nodes
+    : pages.map((p) => ({ id: p.id, label: p.title, type: 'page' as const, group: 1 }));
+  const edges: GraphEdge[] = graphData
+    ? graphData.edges
+    : links.map((l) => ({ source: l.sourceId, target: l.targetId, value: 1 }));
 
   // 搜索高亮
   useEffect(() => {
@@ -127,7 +132,7 @@ export default function KnowledgeGraph({
               if (highlightNodes.size > 0 && !highlightNodes.has(node.id)) {
                 return '#ccc';
               }
-              return node.type === 'page' ? '#3b82f6' : '#10b981';
+              return NODE_COLORS[node.type] ?? '#64748b';
             }}
             linkColor={(link: GraphEdge) => {
               const linkId = `${link.source}-${link.target}`;

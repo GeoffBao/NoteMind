@@ -6,8 +6,8 @@ const router = Router();
 
 // GET /api/reader/article/:id - 获取文章详情
 router.get('/article/:id', async (req: Request, res: Response) => {
+  const { id } = req.params;
   try {
-    const { id } = req.params;
     const db = getDatabase();
 
     // 从数据库查询Source
@@ -42,7 +42,7 @@ router.get('/article/:id', async (req: Request, res: Response) => {
     console.error('Error fetching article:', error);
     // Fallback to mock data
     const mockArticle = {
-      id,
+      id: id ?? 'unknown',
       sourceId: 'source-1',
       title: 'The Future of AI Agents in Daily Productivity',
       author: 'David Chen',
@@ -68,11 +68,7 @@ This is the promise of the second brain brought to life through intelligent orch
       sourceType: 'medium',
     };
 
-      res.json({ success: true, data: mockArticle });
-    }
-  } catch (error) {
-    console.error('Error in /article/:id:', error);
-    res.status(500).json({ success: false, error: 'Failed to fetch article' });
+    res.json({ success: true, data: mockArticle });
   }
 });
 
@@ -192,6 +188,7 @@ router.post('/article/:id/export', async (req: Request, res: Response) => {
     const mainBlock = db.createBlock({
       content,
       type: 'paragraph',
+      parentId: null,
       pageId: journal.id,
       order: 0,
     });

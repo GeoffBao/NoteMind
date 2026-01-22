@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import ModuleNavBar from '@/components/ModuleNavBar';
 import { libraryApi, readerApi } from '@/services/api';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -179,13 +180,15 @@ export default function Library() {
   };
 
   return (
-    <div className="flex h-screen w-full overflow-hidden bg-background-light dark:bg-background-dark text-gray-900 dark:text-white transition-colors duration-200">
-      {/* Sidebar Navigation - Mobile Reader设计 */}
-      <aside className="w-64 flex-shrink-0 border-r border-secondary-dark/30 bg-background-light dark:bg-background-dark flex flex-col justify-between p-4">
-        <div className="flex flex-col gap-6">
-          <div className="flex flex-col px-3">
+    <div className="flex flex-col h-screen w-full overflow-hidden bg-background-light dark:bg-background-dark text-gray-900 dark:text-white transition-colors duration-200">
+      <ModuleNavBar />
+      <div className="flex flex-1 min-h-0 w-full">
+      {/* Sidebar Navigation - YouMind style, no harsh lines */}
+      <aside className="w-64 flex-shrink-0 bg-gray-50/50 dark:bg-gray-900/50 flex flex-col h-full overflow-hidden">
+        <div className="flex flex-col gap-6 flex-1 overflow-y-auto min-h-0 p-4">
+          <div className="flex flex-col px-3 flex-shrink-0">
             <Link to="/" className="flex items-center gap-2 mb-1 hover:opacity-80 transition-opacity cursor-pointer">
-              <div className="size-6 bg-primary rounded flex items-center justify-center">
+              <div className="size-6 bg-primary rounded-lg flex items-center justify-center">
                 <span className="material-symbols-outlined text-white text-sm">edit_note</span>
               </div>
               <h1 className="text-xl font-bold font-display tracking-tight">NoteMind</h1>
@@ -224,7 +227,7 @@ export default function Library() {
             </button>
           </nav>
         </div>
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-4 flex-shrink-0 p-4 pt-0 mt-auto">
           <Button className="flex items-center justify-center gap-2 w-full py-2.5 bg-primary text-white rounded-lg font-bold text-sm tracking-wide shadow-lg shadow-primary/20">
             <span className="material-symbols-outlined text-sm">add_circle</span>
             <span>New Capture</span>
@@ -242,9 +245,9 @@ export default function Library() {
       </aside>
 
       {/* Main Workspace Area */}
-      <main className="flex-1 flex flex-col min-w-0">
-        {/* Top Header */}
-        <header className="h-16 border-b border-secondary-dark/30 flex items-center justify-between px-6 gap-4">
+      <main className="flex-1 flex flex-col min-w-0 bg-background-light dark:bg-background-dark">
+        {/* Top Header - no border, use spacing */}
+        <header className="h-16 flex items-center justify-between px-6 gap-4 bg-background-light dark:bg-background-dark">
           <div className="flex-1 max-w-2xl">
             <div className="relative group">
               <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-accent-dark">search</span>
@@ -405,6 +408,7 @@ export default function Library() {
           </section>
         </div>
       </main>
+      </div>
     </div>
   );
 }

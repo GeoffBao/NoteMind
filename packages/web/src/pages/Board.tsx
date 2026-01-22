@@ -32,9 +32,9 @@ export default function Board() {
   const [chatRecords, setChatRecords] = useState<Array<{ id: string; title: string }>>([]);
   const [activeChatId, setActiveChatId] = useState<string | null>(null);
 
-  // 模拟数据
+  // Mock data
   useEffect(() => {
-    // 模拟Materials数据
+    // Mock Materials data
     const mockMaterials: Material[] = [
       {
         id: '1',
@@ -61,9 +61,9 @@ export default function Board() {
       {
         id: '3',
         type: 'note',
-        title: 'AI-friendly 软件发展趋势',
+        title: 'AI-friendly Software Development Trends',
         thumbnailUrl: 'https://via.placeholder.com/200x150',
-        excerpt: '确定性软件... 1, AI 友好交互改造...',
+        excerpt: 'Deterministic software... 1, AI-friendly interaction transformation...',
         noteType: 'atomic',
         boardId: id || '',
         createdAt: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000),
@@ -83,11 +83,11 @@ export default function Board() {
     ];
     setMaterials(mockMaterials);
 
-    // 模拟AI Chat记录
+    // Mock AI Chat records
     setChatRecords([
       { id: '1', title: 'Skill Allocation Workflow' },
       { id: '2', title: 'The future of work when work is m...' },
-      { id: '3', title: 'AI-friendly 发展势...' },
+      { id: '3', title: 'AI-friendly Development...' },
     ]);
   }, [id]);
 
@@ -131,13 +131,13 @@ export default function Board() {
 
   return (
     <div className="flex h-screen w-full overflow-hidden bg-background-light dark:bg-background-dark text-gray-900 dark:text-white transition-colors duration-200">
-      {/* 左侧栏 - Library风格 */}
-      <aside className="w-64 flex-shrink-0 border-r border-secondary-dark/30 bg-background-light dark:bg-background-dark flex flex-col justify-between p-4">
-        <div className="flex flex-col gap-6">
-          {/* Logo和返回 */}
-          <div className="flex flex-col px-3">
+      {/* Left sidebar - YouMind style, no harsh lines */}
+      <aside className="w-64 flex-shrink-0 bg-gray-50/50 dark:bg-gray-900/50 flex flex-col h-screen overflow-hidden">
+        <div className="flex flex-col gap-6 flex-1 overflow-y-auto min-h-0 p-4">
+          {/* Logo and back */}
+          <div className="flex flex-col px-3 flex-shrink-0">
             <Link to="/" className="flex items-center gap-2 mb-1 hover:opacity-80 transition-opacity cursor-pointer">
-              <div className="size-6 bg-primary rounded flex items-center justify-center">
+              <div className="size-6 bg-primary rounded-lg flex items-center justify-center">
                 <span className="material-symbols-outlined text-white text-sm">edit_note</span>
               </div>
               <h1 className="text-xl font-bold font-display tracking-tight">NoteMind</h1>
@@ -145,7 +145,7 @@ export default function Board() {
             <p className="text-accent-dark text-xs font-normal">Board: {boardTitle}</p>
           </div>
 
-          {/* 导航按钮 */}
+          {/* Navigation buttons */}
           <div className="flex gap-2 px-3">
             <button className="flex items-center justify-center gap-2 px-3 py-2 rounded-lg hover:bg-secondary-dark/10 dark:hover:bg-secondary-dark/50 transition-colors">
               <Search className="h-4 w-4 text-gray-600 dark:text-white" />
@@ -155,9 +155,9 @@ export default function Board() {
             </button>
           </div>
 
-          {/* AI Chat记录列表 */}
+          {/* AI Chat history list */}
           <nav className="flex flex-col gap-1 px-3">
-            <div className="text-xs font-medium text-accent-dark uppercase tracking-wider mb-2">AI Chat 记录</div>
+            <div className="text-xs font-medium text-accent-dark uppercase tracking-wider mb-2">AI Chat History</div>
             {chatRecords.map((record) => (
               <button
                 key={record.id}
@@ -176,8 +176,8 @@ export default function Board() {
           </nav>
         </div>
 
-        {/* 底部按钮 */}
-        <div className="flex flex-col gap-4 px-3">
+        {/* Bottom button */}
+        <div className="flex flex-col gap-4 px-3 flex-shrink-0 p-4 pt-0 mt-auto">
           <Button className="flex items-center justify-center gap-2 w-full py-2.5 bg-primary text-white rounded-lg font-bold text-sm tracking-wide shadow-lg shadow-primary/20">
             <span className="material-symbols-outlined text-sm">add_circle</span>
             <span>New Chat</span>
@@ -185,10 +185,10 @@ export default function Board() {
         </div>
       </aside>
 
-      {/* 主内容区 - Library风格 */}
-      <main className="flex-1 flex flex-col min-w-0">
-        {/* Top Header */}
-        <header className="h-16 border-b border-secondary-dark/30 flex items-center justify-between px-6 gap-4">
+      {/* Main content area - YouMind style */}
+      <main className="flex-1 flex flex-col min-w-0 bg-background-light dark:bg-background-dark">
+        {/* Top Header - no border, use spacing */}
+        <header className="h-16 flex items-center justify-between px-6 gap-4 bg-background-light dark:bg-background-dark">
           <div className="flex-1 max-w-2xl">
             <div className="relative group">
               <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-accent-dark">search</span>
@@ -212,14 +212,14 @@ export default function Board() {
           </div>
         </header>
 
-        {/* Materials内容区 */}
+        {/* Materials content area */}
         <section className="flex-1 overflow-y-auto p-6 bg-background-light/50 dark:bg-background-dark/50">
           <div className="mb-6">
             <h1 className="text-2xl font-bold font-display text-gray-900 dark:text-white mb-2">Materials</h1>
             <p className="text-sm text-accent-dark">All sources, notes, and concepts in this board</p>
           </div>
 
-          {/* Materials网格 */}
+          {/* Materials grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {filteredMaterials.map((material) => {
               const Icon = getMaterialIcon(material);
@@ -228,7 +228,7 @@ export default function Board() {
                   key={material.id}
                   className="group relative bg-background-light dark:bg-background-dark rounded-lg border border-secondary-dark/30 overflow-hidden hover:shadow-md transition-all duration-200 cursor-pointer"
                 >
-                  {/* 缩略图 */}
+                  {/* Thumbnail */}
                   {material.thumbnailUrl ? (
                     <div className="w-full h-48 bg-secondary-dark/10 dark:bg-secondary-dark/50 overflow-hidden">
                       <img
@@ -243,7 +243,7 @@ export default function Board() {
                     </div>
                   )}
 
-                  {/* 内容 */}
+                  {/* Content */}
                   <div className="p-4">
                     <h3 className="font-semibold text-gray-900 dark:text-white mb-2 line-clamp-2">{material.title}</h3>
                     <div className="flex items-center justify-between mb-2">
@@ -257,7 +257,7 @@ export default function Board() {
                     )}
                   </div>
 
-                  {/* 操作菜单（hover显示） */}
+                  {/* Action menu (shown on hover) */}
                   <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
@@ -280,9 +280,9 @@ export default function Board() {
         </section>
       </main>
 
-      {/* 右侧栏：AI Chatbot - Library风格 */}
+      {/* Right sidebar: AI Chatbot - Library style */}
       <aside className="w-80 flex-shrink-0 border-l border-secondary-dark/30 bg-background-light dark:bg-background-dark flex flex-col">
-        {/* 顶部操作 */}
+        {/* Top actions */}
         <div className="h-16 border-b border-secondary-dark/30 flex items-center justify-between px-4">
           <div className="flex items-center gap-2">
             <button className="px-3 py-1.5 text-xs font-medium text-accent-dark hover:text-gray-900 dark:hover:text-white rounded-lg hover:bg-secondary-dark/10 dark:hover:bg-secondary-dark/50 transition-colors">
@@ -299,7 +299,7 @@ export default function Board() {
           </div>
         </div>
 
-        {/* AI对话内容区域 */}
+        {/* AI conversation content area */}
         <div className="flex-1 overflow-y-auto p-4">
           <div className="space-y-4">
             <div className="text-sm text-gray-900 dark:text-white leading-relaxed">
@@ -322,7 +322,7 @@ export default function Board() {
           </div>
         </div>
 
-        {/* 输入框 */}
+        {/* Input field */}
         <div className="p-4 border-t border-secondary-dark/30">
           <div className="flex items-center gap-2 mb-2">
             <div className="relative flex-1">

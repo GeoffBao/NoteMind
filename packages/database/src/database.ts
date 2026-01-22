@@ -3,7 +3,7 @@ import { readFileSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { Block, Page, Tag, Link, Highlight, Source, Whiteboard } from '@notemind/shared';
-import { getInlineSchema } from './schema-inline';
+import { getInlineSchema } from './schema-inline.js';
 
 // ES module compatible __dirname
 const __filename = fileURLToPath(import.meta.url);
@@ -312,6 +312,22 @@ export class NoteMindDatabase {
     }));
   }
 
+  getAllLinks(params: { limit?: number; offset?: number } = {}): Link[] {
+    const limit = params.limit ?? 500;
+    const offset = params.offset ?? 0;
+    const rows = this.db
+      .prepare('SELECT * FROM links ORDER BY created_at DESC LIMIT ? OFFSET ?')
+      .all(limit, offset) as any[];
+    return rows.map((row) => ({
+      id: row.id,
+      sourceId: row.source_id,
+      targetId: row.target_id,
+      sourceType: row.source_type,
+      targetType: row.target_type,
+      createdAt: new Date(row.created_at),
+    }));
+  }
+
   // Content Cards operations (Library)
   createContentCard(data: {
     sourceId: string;
@@ -546,6 +562,24 @@ export class NoteMindDatabase {
       createdAt: new Date(row.created_at),
       updatedAt: new Date(row.updated_at),
     };
+  }
+
+  getAllSources(params: { limit?: number; offset?: number } = {}): Source[] {
+    const limit = params.limit ?? 200;
+    const offset = params.offset ?? 0;
+    const rows = this.db
+      .prepare('SELECT * FROM sources ORDER BY updated_at DESC LIMIT ? OFFSET ?')
+      .all(limit, offset) as any[];
+    return rows.map((row) => ({
+      id: row.id,
+      type: row.type as any,
+      title: row.title,
+      url: row.url,
+      content: row.content,
+      metadata: row.metadata ? JSON.parse(row.metadata) : {},
+      createdAt: new Date(row.created_at),
+      updatedAt: new Date(row.updated_at),
+    }));
   }
 
   // Daily Review operations
@@ -808,8 +842,19 @@ export class NoteMindDatabase {
   }
 
   getJournal(id: string): any {
-    const page = this.getPage(id);
-    if (!page) return null;
+    const row = this.db.prepare('SELECT * FROM pages WHERE id = ?').get(id) as any;
+    if (!row) return null;
+
+    const page: Page = {
+      id: row.id,
+      title: row.title,
+      slug: row.slug,
+      journalDate: row.journal_date || undefined,
+      journalType: (row.journal_type as any) || undefined,
+      metadata: row.metadata ? JSON.parse(row.metadata) : {},
+      createdAt: new Date(row.created_at),
+      updatedAt: new Date(row.updated_at),
+    };
 
     // 获取关联的Sources
     const sourceRows = this.db
@@ -825,8 +870,8 @@ export class NoteMindDatabase {
 
     return {
       ...page,
-      journalDate: (page as any).journal_date,
-      journalType: (page as any).journal_type,
+      journalDate: row.journal_date || undefined,
+      journalType: row.journal_type || undefined,
       linkedSourceIds,
       linkedHighlightIds,
     };
@@ -950,6 +995,48 @@ export class NoteMindDatabase {
       position: row.position,
       note: row.note,
       createdAt: new Date(row.created_at),
+    }));
+  }
+
+  getAllNotes(params: { limit?: number; offset?: number } = {}): any[] {
+    const limit = params.limit ?? 100;
+    const offset = params.offset ?? 0;
+    const rows = this.db
+      .prepare('SELECT * FROM notes ORDER BY updated_at DESC LIMIT ? OFFSET ?')
+      .all(limit, offset) as any[];
+    return rows.map((row) => ({
+      id: row.id,
+      type: row.type,
+      title: row.title,
+      content: row.content,
+      thumbnailUrl: row.thumbnail_url,
+      excerpt: row.excerpt,
+      boardId: row.board_id,
+      sourceId: row.source_id,
+      linkedNoteIds: row.linked_note_ids ? JSON.parse(row.linked_note_ids) : [],
+      tags: row.tags ? JSON.parse(row.tags) : [],
+      metadata: row.metadata ? JSON.parse(row.metadata) : {},
+      createdAt: row.created_at,
+      updatedAt: row.updated_at,
+    }));
+  }
+
+  getAllCreations(params: { limit?: number; offset?: number } = {}): any[] {
+    const limit = params.limit ?? 100;
+    const offset = params.offset ?? 0;
+    const rows = this.db
+      .prepare('SELECT * FROM creations ORDER BY updated_at DESC LIMIT ? OFFSET ?')
+      .all(limit, offset) as any[];
+    return rows.map((row) => ({
+      id: row.id,
+      title: row.title,
+      type: row.type,
+      outline: row.outline ? JSON.parse(row.outline) : { mainIdeas: [], supportingDetails: [] },
+      boardId: row.board_id,
+      status: row.status,
+      metadata: row.metadata ? JSON.parse(row.metadata) : {},
+      createdAt: row.created_at,
+      updatedAt: row.updated_at,
     }));
   }
 

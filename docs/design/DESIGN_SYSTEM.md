@@ -197,23 +197,37 @@ font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 
 ### ✅ 已完成
 - [x] 品牌色系统（知识蓝、AI紫、连接绿）
-- [x] 字体系统（Inter）
-- [x] 首页重新设计（工作流布局）
+- [x] 字体系统（Inter + Newsreader）
+- [x] 首页重新设计（YouMind Boards风格）
 - [x] 导航栏优化（分离核心功能和用户链接）
 - [x] 统一卡片组件（FeatureCard）
 - [x] 徽章组件（Badge）
 - [x] 空状态组件（EmptyState）
 - [x] 骨架屏组件（Skeleton）
+- [x] Journals页面（Logseq风格）
+- [x] Notes页面（Logseq风格）
+- [x] Library页面（Mobile Reader风格）
+- [x] Daily Review页面（Mobile Reader风格）
+- [x] Board页面（YouMind风格）
+- [x] Graph页面（力导向图）
 
 ### 🔄 进行中
 - [ ] 暗色模式完善
 - [ ] 动画系统
 - [ ] 移动端优化
+- [ ] AI页面完善
 
 ### 📋 计划中
 - [ ] 图标系统优化（统一尺寸、状态变化）
 - [ ] 加载状态统一
 - [ ] 微交互增强
+- [ ] 白板页面（Heptabase风格）
+
+## 📚 相关文档
+
+- [页面设计文档](./PAGES_DESIGN.md) - 所有页面的详细设计规范
+- [风格指南](./STYLE_GUIDES.md) - Logseq、Mobile Reader、YouMind风格指南
+- [变更日志](./CHANGELOG.md) - UI/UX改进历史
 
 ---
 

@@ -5,6 +5,7 @@ import Editor from './pages/Editor';
 import Blocks from './pages/Blocks';
 import Logseq from './pages/Logseq';
 import LogseqSplitView from './pages/LogseqSplitView';
+import Whiteboard from './pages/Whiteboard';
 import Graph from './pages/Graph';
 import Readwise from './pages/Readwise';
 import AI from './pages/AI';
@@ -21,8 +22,9 @@ function App() {
         <Route path="/board/:id" element={<Board />} />
         <Route path="/editor" element={<Editor />} />
         <Route path="/blocks" element={<Blocks />} />
-        <Route path="/logseq" element={<Logseq />} />
-        <Route path="/logseq/split" element={<LogseqSplitView />} />
+        <Route path="/notes" element={<Logseq />} />
+        <Route path="/notes/split" element={<LogseqSplitView />} />
+        <Route path="/whiteboard" element={<Whiteboard />} />
         <Route path="/graph" element={<Graph />} />
         <Route path="/readwise" element={<Readwise />} />
         <Route path="/ai" element={<AI />} />

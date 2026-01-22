@@ -1,2 +1,2 @@
-export { NoteMindDatabase } from './database';
-export * from './database';
+export { NoteMindDatabase } from './database.js';
+export * from './database.js';

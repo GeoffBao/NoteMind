@@ -6,8 +6,8 @@ const router = Router();
 
 // GET /api/library/content - 获取内容列表
 router.get('/content', async (req: Request, res: Response) => {
+  const { status = 'inbox', limit = 50, offset = 0 } = req.query;
   try {
-    const { status = 'inbox', limit = 50, offset = 0 } = req.query;
     const db = getDatabase();
     
     // 从数据库查询
@@ -69,21 +69,15 @@ router.get('/content', async (req: Request, res: Response) => {
       },
     ];
 
-      res.json({
-        success: true,
-        data: mockContent,
-        pagination: {
-          total: mockContent.length,
-          limit: Number(limit),
-          offset: Number(offset),
-        },
-      });
-    } else {
-      res.status(500).json({ success: false, error: 'Failed to fetch content' });
-    }
-  } catch (error) {
-    console.error('Error in /content:', error);
-    res.status(500).json({ success: false, error: 'Failed to fetch content' });
+    res.json({
+      success: true,
+      data: mockContent,
+      pagination: {
+        total: mockContent.length,
+        limit: Number(limit),
+        offset: Number(offset),
+      },
+    });
   }
 });
 

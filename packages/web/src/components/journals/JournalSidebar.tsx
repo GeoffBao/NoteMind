@@ -61,7 +61,7 @@ export default function JournalSidebar({
   };
 
   return (
-    <aside className="w-64 flex-shrink-0 border-r border-slate-200 dark:border-[#29382e] bg-white dark:bg-[#111813] flex flex-col h-full">
+    <aside className="w-64 flex-shrink-0 bg-gray-50/50 dark:bg-gray-900/50 flex flex-col h-full overflow-hidden">
       {/* Logo和标题 - Logseq风格 */}
       <div className="p-4 flex items-center gap-3">
         <div className="bg-primary rounded-lg p-1 text-background-dark">
@@ -142,7 +142,7 @@ export default function JournalSidebar({
       </nav>
 
       {/* 底部按钮 */}
-      <div className="p-4 border-t border-slate-200 dark:border-[#29382e] space-y-4">
+      <div className="p-4 pt-0 space-y-4 flex-shrink-0 mt-auto">
         <Button
           onClick={handleToday}
           className="w-full flex items-center justify-center gap-2 py-2 px-4 bg-primary text-background-dark text-sm font-bold rounded-lg hover:opacity-90 transition-opacity"

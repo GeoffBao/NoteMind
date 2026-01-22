@@ -20,8 +20,9 @@ import {
   Archive,
   Trash2,
 } from 'lucide-react';
-import { useState, useEffect } from 'react';
 import { cn } from '@/lib/utils';
+import ModuleNavBar from '@/components/ModuleNavBar';
+import { useState, useEffect } from 'react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -41,12 +42,12 @@ interface Board {
   id: string;
   title: string;
   icon: React.ComponentType<{ className?: string }>;
-  iconColor?: string; // 图标颜色，YouMind风格
+  iconColor?: string; // Icon color, YouMind style
   href: string;
   status: 'ready' | 'incubating' | 'planned';
   badge?: string;
   timeAgo?: string;
-  notes: NoteThumbnail[]; // 保存的notes，用于显示缩略图
+  notes: NoteThumbnail[]; // Saved notes for thumbnail display
 }
 
 interface RecentBoard {
@@ -62,7 +63,7 @@ export default function Home() {
   const [recentBoards, setRecentBoards] = useState<RecentBoard[]>([]);
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
 
-  // 用户创建的知识领域Boards（SN(A)CK系统）- YouMind风格
+  // User-created knowledge area Boards (SN(A)CK system) - YouMind style
   const boards: Board[] = [
     {
       id: 'programming',
@@ -71,12 +72,12 @@ export default function Home() {
       iconColor: 'text-orange-500',
       href: '/board/programming',
       status: 'ready',
-      badge: '已上线',
+      badge: 'Active',
       timeAgo: '2 hours ago',
       notes: [
         { id: '1', type: 'text', content: 'Skill Allocation Workflow', title: 'Article' },
         { id: '2', type: 'text', content: 'The future of work when...', title: 'Article' },
-        { id: '3', type: 'text', content: 'AI-friendly 软件发展趋势', title: 'Note' },
+        { id: '3', type: 'text', content: 'AI-friendly Software Development Trends', title: 'Note' },
       ],
     },
     {
@@ -86,10 +87,10 @@ export default function Home() {
       iconColor: 'text-purple-500',
       href: '/board/ai-creation',
       status: 'ready',
-      badge: '已上线',
+      badge: 'Active',
       timeAgo: '1 day ago',
       notes: [
-        { id: '1', type: 'text', content: 'Skills: 我的AI进化写作术', title: 'Note' },
+        { id: '1', type: 'text', content: 'Skills: My AI Evolution Writing Method', title: 'Note' },
         { id: '2', type: 'text', content: 'How AI is Changing the Way', title: 'Article' },
         { id: '3', type: 'text', content: 'democratization AI: Making...', title: 'Article' },
       ],
@@ -101,7 +102,7 @@ export default function Home() {
       iconColor: 'text-blue-500',
       href: '/board/product-management',
       status: 'ready',
-      badge: '已上线',
+      badge: 'Active',
       timeAgo: '3 days ago',
       notes: [
         { id: '1', type: 'text', content: 'User Research Methods', title: 'Note' },
@@ -115,7 +116,7 @@ export default function Home() {
       iconColor: 'text-green-500',
       href: '/board/system-pkm',
       status: 'ready',
-      badge: '已上线',
+      badge: 'Active',
       timeAgo: '5 hours ago',
       notes: [
         { id: '1', type: 'text', content: 'PKM Workflow Design', title: 'Note' },
@@ -129,7 +130,7 @@ export default function Home() {
       iconColor: 'text-yellow-500',
       href: '/board/travel-trip',
       status: 'ready',
-      badge: '已上线',
+      badge: 'Active',
       timeAgo: '1 week ago',
       notes: [
         { id: '1', type: 'image', content: 'travel-plan.jpg', title: 'Travel Plan' },
@@ -142,11 +143,11 @@ export default function Home() {
       iconColor: 'text-pink-500',
       href: '/board/artificial-intelligence',
       status: 'ready',
-      badge: '已上线',
+      badge: 'Active',
       timeAgo: '2 days ago',
       notes: [
-        { id: '1', type: 'text', content: 'AGI: 限制还是发展?', title: 'Article' },
-        { id: '2', type: 'text', content: '法和fra都得强', title: 'Note' },
+        { id: '1', type: 'text', content: 'AGI: Limitations or Development?', title: 'Article' },
+        { id: '2', type: 'text', content: 'Laws and infrastructure must be strong', title: 'Note' },
       ],
     },
     {
@@ -156,10 +157,10 @@ export default function Home() {
       iconColor: 'text-indigo-500',
       href: '/board/embodied-ai',
       status: 'incubating',
-      badge: '孵化中',
+      badge: 'Incubating',
       timeAgo: '3 days ago',
       notes: [
-        { id: '1', type: 'text', content: '2025年人形机器人', title: 'Article' },
+        { id: '1', type: 'text', content: '2025 Humanoid Robots', title: 'Article' },
       ],
     },
     {
@@ -169,7 +170,7 @@ export default function Home() {
       iconColor: 'text-gray-500',
       href: '/board/chaos',
       status: 'incubating',
-      badge: '孵化中',
+      badge: 'Incubating',
       timeAgo: '4 days ago',
       notes: [
         { id: '1', type: 'link', content: 'https://t.co/FGLY', title: 'Link' },
@@ -182,7 +183,7 @@ export default function Home() {
       iconColor: 'text-cyan-500',
       href: '/board/ai-product',
       status: 'incubating',
-      badge: '孵化中',
+      badge: 'Incubating',
       timeAgo: '1 week ago',
       notes: [
         { id: '1', type: 'image', content: 'airpods-max.jpg', title: 'AirPods Max' },
@@ -190,16 +191,16 @@ export default function Home() {
     },
   ];
 
-  // 移除分类功能
+  // Categories removed
 
   useEffect(() => {
-    // 模拟最近活动数据 - 带note缩略图
+    // Mock recent activity data - with note thumbnails
     const recents: RecentBoard[] = [
       {
         id: '1',
         title: 'Tuesday, Oct 24th, 2023',
         timeAgo: '2 hours ago',
-        href: '/logseq?page=oct-24-2023',
+        href: '/notes?page=oct-24-2023',
         notes: [
           { id: '1', type: 'text', content: 'Review morning standup...', title: 'Block' },
           { id: '2', type: 'text', content: 'Project Alpha notes...', title: 'Block' },
@@ -232,24 +233,25 @@ export default function Home() {
   const filteredBoards = boards;
 
   return (
-    <div className="min-h-screen bg-background-light dark:bg-background-dark text-gray-900 dark:text-white transition-colors duration-200">
-      <div className="flex h-screen">
-        {/* 左侧边栏 - Library风格 */}
-        <aside className="w-64 border-r border-secondary-dark/30 bg-background-light dark:bg-background-dark flex flex-col">
-          {/* Logo和顶部操作 */}
-          <div className="p-4 border-b border-secondary-dark/30">
+    <div className="fixed inset-0 bg-background-light dark:bg-background-dark text-gray-900 dark:text-white transition-colors duration-200 overflow-hidden flex flex-col">
+      <ModuleNavBar />
+      <div className="flex h-full w-full flex-1 min-h-0">
+        {/* Left sidebar - YouMind style, no harsh lines */}
+        <aside className="w-64 bg-gray-50/50 dark:bg-gray-900/50 flex flex-col flex-shrink-0 h-full overflow-hidden">
+          {/* Logo and top actions - use spacing instead of border */}
+          <div className="p-4 pb-6 flex-shrink-0">
             <div className="flex items-center gap-2 mb-4">
-              <div className="size-6 bg-primary rounded flex items-center justify-center">
+              <div className="size-6 bg-primary rounded-lg flex items-center justify-center">
                 <span className="material-symbols-outlined text-white text-sm">edit_note</span>
               </div>
               <h1 className="text-xl font-bold font-display tracking-tight">NoteMind</h1>
             </div>
             
-            {/* 主要操作按钮 */}
+            {/* Primary action buttons */}
             <Button 
               className="w-full bg-primary text-white hover:opacity-90 rounded-lg h-10 font-bold text-sm mb-3 transition-all shadow-lg shadow-primary/20"
               onClick={() => {
-                // TODO: 打开创建Board对话框
+                // TODO: Open create board dialog
                 console.log('Create new board');
               }}
             >
@@ -264,18 +266,13 @@ export default function Home() {
               <Search className="h-4 w-4 mr-2" />
               Q Search
             </Button>
-            
-            <div className="flex items-center gap-2 text-sm font-medium text-gray-600 dark:text-white mb-2">
-              <span className="material-symbols-outlined text-gray-600 dark:text-white">dashboard</span>
-              Boards
-            </div>
           </div>
 
-          {/* Recents */}
-          <div className="flex-1 overflow-y-auto px-3 py-2">
+          {/* Recents - scrollable area with spacing */}
+          <div className="flex-1 overflow-y-auto px-4 py-2 min-h-0">
             {recentBoards.length > 0 && (
               <div>
-                <div className="text-xs font-medium text-gray-500 uppercase tracking-wider mb-2 px-2">
+                <div className="text-xs font-medium text-gray-500 uppercase tracking-wider mb-3 px-2">
                   Recents
                 </div>
                 <div className="space-y-1">
@@ -283,7 +280,7 @@ export default function Home() {
                     <Link
                       key={board.id}
                       to={board.href}
-                      className="block px-3 py-2 rounded-lg text-sm text-gray-600 hover:bg-gray-100 transition-colors"
+                      className="block px-3 py-2 rounded-lg text-sm text-gray-600 hover:bg-gray-100 dark:hover:bg-secondary-dark/50 transition-colors"
                     >
                       <div className="flex items-center gap-2">
                         <div className="w-1.5 h-1.5 rounded-full bg-gray-400" />
@@ -296,18 +293,20 @@ export default function Home() {
             )}
           </div>
 
-          {/* 底部用户信息 */}
-          <div className="p-4 border-t border-secondary-dark/30">
-            <div className="bg-secondary-dark/10 dark:bg-secondary-dark rounded-lg p-3 mb-3">
-              <div className="text-xs font-medium text-gray-700 dark:text-white mb-1">Free plan</div>
+          {/* Bottom user info - fixed at bottom, use spacing instead of border */}
+          <div className="pt-4 px-4 pb-4 flex-shrink-0 bg-gray-50/50 dark:bg-gray-900/50">
+            {/* Free plan card - YouMind style with rounded corners, no border */}
+            <div className="bg-secondary-dark/10 dark:bg-secondary-dark rounded-xl p-3 mb-3">
+              <div className="text-xs font-medium text-gray-700 dark:text-white mb-2">Free plan</div>
               <Button 
                 variant="outline" 
                 size="sm" 
-                className="w-full bg-white dark:bg-secondary-dark border-secondary-dark/30 hover:bg-secondary-dark/20 dark:hover:bg-secondary-dark/80 text-xs h-8 text-gray-700 dark:text-white"
+                className="w-full bg-white dark:bg-secondary-dark/50 border-0 hover:bg-secondary-dark/20 dark:hover:bg-secondary-dark/80 text-xs h-8 text-gray-700 dark:text-white rounded-lg shadow-sm"
               >
                 Upgrade your plan
               </Button>
             </div>
+            {/* User info */}
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <div className="w-8 h-8 rounded-full bg-secondary-dark flex items-center justify-center overflow-hidden">
@@ -318,22 +317,22 @@ export default function Home() {
                   <p className="text-[10px] text-accent-dark uppercase tracking-wider">Free Plan</p>
                 </div>
               </div>
-              <Settings className="h-4 w-4 text-accent-dark" />
+              <Settings className="h-4 w-4 text-accent-dark cursor-pointer hover:opacity-70 transition-opacity" />
             </div>
           </div>
         </aside>
 
-        {/* 主内容区 - Library风格 */}
-        <main className="flex-1 overflow-y-auto bg-background-light dark:bg-background-dark">
-          <div className="max-w-7xl mx-auto px-8 py-8">
-            {/* 顶部标题和操作 */}
+        {/* Main content area - optimized padding, no max-width, full width */}
+        <main className="flex-1 overflow-y-auto bg-background-light dark:bg-background-dark min-w-0">
+          <div className="px-4 py-6 w-full">
+            {/* Top title and actions */}
             <div className="flex items-center justify-between mb-8">
               <h1 className="text-3xl font-bold font-display text-gray-900 dark:text-white">Boards</h1>
               <div className="flex items-center gap-3">
                 <Button 
                   className="btn-youmind h-10 px-4 text-sm font-medium"
                   onClick={() => {
-                    // TODO: 打开创建Board对话框
+                    // TODO: Open create board dialog
                     console.log('Create new board');
                   }}
                 >
@@ -349,7 +348,7 @@ export default function Home() {
               </div>
             </div>
 
-            {/* Recents横向滚动 - YouMind风格，显示note缩略图 */}
+            {/* Recents horizontal scroll - YouMind style, showing note thumbnails */}
             {recentBoards.length > 0 && (
               <div className="mb-8">
                 <div className="text-sm font-medium text-accent-dark mb-3">Recents</div>
@@ -358,16 +357,16 @@ export default function Home() {
                     <Link
                       key={board.id}
                       to={board.href}
-                      className="flex-shrink-0 w-48 rounded-xl border border-gray-200 bg-white hover:shadow-md transition-all duration-200 overflow-hidden group card-hover"
+                      className="flex-shrink-0 w-48 rounded-xl bg-white dark:bg-secondary-dark/30 hover:shadow-md transition-all duration-200 overflow-hidden group card-hover"
                     >
-                      {/* Note缩略图预览区域 */}
+                      {/* Note thumbnail preview area */}
                       {board.notes && board.notes.length > 0 ? (
                         <div className="h-24 bg-gradient-to-br from-secondary-dark/10 to-secondary-dark/5 dark:from-secondary-dark/50 dark:to-secondary-dark/30 p-2 flex gap-1">
                           {board.notes.slice(0, 3).map((note) => (
                             <div
                               key={note.id}
                               className={cn(
-                                'flex-1 rounded border border-secondary-dark/20 overflow-hidden',
+                                'flex-1 rounded-lg overflow-hidden',
                                 note.type === 'image'
                                   ? 'bg-gradient-to-br from-gray-100 to-gray-50'
                                   : 'bg-white dark:bg-secondary-dark/50 p-1'
@@ -401,53 +400,47 @@ export default function Home() {
               </div>
             )}
 
-            {/* Tabs */}
-            <div className="flex items-center gap-2 mb-6 border-b border-secondary-dark/30">
+            {/* Tabs - YouMind style with rounded corners */}
+            <div className="flex items-center gap-2 mb-6">
               <button
                 onClick={() => setActiveTab('active')}
                 className={cn(
-                  'px-3 py-2 text-xs font-medium transition-all duration-200 relative rounded-t-lg',
+                  'px-4 py-2 text-xs font-medium transition-all duration-200 rounded-lg',
                   activeTab === 'active'
                     ? 'text-primary bg-primary/10 dark:bg-secondary-dark'
-                    : 'text-accent-dark hover:text-gray-700 dark:hover:text-white'
+                    : 'text-accent-dark hover:text-gray-700 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-secondary-dark/50'
                 )}
               >
                 Active
-                {activeTab === 'active' && (
-                  <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary" />
-                )}
               </button>
               <button
                 onClick={() => setActiveTab('archived')}
                 className={cn(
-                  'px-3 py-2 text-xs font-medium transition-all duration-200 relative rounded-t-lg',
+                  'px-4 py-2 text-xs font-medium transition-all duration-200 rounded-lg',
                   activeTab === 'archived'
                     ? 'text-primary bg-primary/10 dark:bg-secondary-dark'
-                    : 'text-accent-dark hover:text-gray-700 dark:hover:text-white'
+                    : 'text-accent-dark hover:text-gray-700 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-secondary-dark/50'
                 )}
               >
                 Archived
-                {activeTab === 'archived' && (
-                  <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary" />
-                )}
               </button>
             </div>
 
-            {/* Boards网格 - YouMind风格 */}
+            {/* Boards grid - YouMind style */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {filteredBoards.map((board) => {
                 const Icon = board.icon;
                 return (
                   <div
                     key={board.id}
-                    className="group relative bg-white rounded-xl border border-gray-200 hover:shadow-md transition-all duration-200 overflow-hidden card-hover"
+                    className="group relative bg-white dark:bg-secondary-dark/30 rounded-xl hover:shadow-md transition-all duration-200 overflow-hidden card-hover"
                   >
-                    {/* 卡片内容 - YouMind风格布局 */}
+                    {/* Card content - YouMind style layout */}
                     <Link to={board.href} className="block">
-                      {/* 顶部：图标和菜单 */}
+                      {/* Top: icon and menu */}
                       <div className="p-4 pb-3">
                         <div className="flex items-start justify-between mb-3">
-                          {/* 图标 - YouMind风格，彩色图标 */}
+                          {/* Icon - YouMind style, colored icon */}
                           <div className={cn(
                             'p-2 rounded-lg',
                             board.iconColor || 'text-primary'
@@ -458,17 +451,17 @@ export default function Home() {
                             )} />
                           </div>
                           
-                          {/* 右上角：菜单按钮（hover显示） */}
+                          {/* Top right: menu button (shown on hover) */}
                           <div className="flex items-center gap-2">
                           </div>
                         </div>
 
-                        {/* 标题 */}
+                        {/* Title */}
                         <h3 className="text-base font-semibold text-gray-900 mb-2 transition-colors">
                           {board.title}
                         </h3>
 
-                        {/* 时间戳 */}
+                        {/* Timestamp */}
                         {board.timeAgo && (
                           <div className="text-xs text-gray-500 mb-3">
                             {board.timeAgo}
@@ -476,7 +469,7 @@ export default function Home() {
                         )}
                       </div>
 
-                      {/* 底部：Note缩略图预览区域 - YouMind风格 */}
+                      {/* Bottom: Note thumbnail preview area - YouMind style */}
                       {board.notes && board.notes.length > 0 && (
                         <div className="px-4 pb-4">
                           <div className="flex gap-1.5 overflow-x-auto scrollbar-hide">
@@ -484,7 +477,7 @@ export default function Home() {
                               <div
                                 key={note.id}
                                 className={cn(
-                                  'flex-shrink-0 rounded border border-secondary-dark/20 overflow-hidden',
+                                  'flex-shrink-0 rounded-lg overflow-hidden',
                                   note.type === 'image'
                                     ? 'w-16 h-16 bg-gradient-to-br from-gray-100 to-gray-50 dark:from-secondary-dark/50 dark:to-secondary-dark/30'
                                     : 'w-20 h-16 bg-gradient-to-br from-gray-50 to-gray-100 dark:from-secondary-dark/30 dark:to-secondary-dark/50 p-1.5'
@@ -520,7 +513,7 @@ export default function Home() {
                               </div>
                             ))}
                             {board.notes.length > 3 && (
-                              <div className="flex-shrink-0 w-16 h-16 rounded border border-secondary-dark/20 bg-secondary-dark/5 dark:bg-secondary-dark/30 flex items-center justify-center">
+                              <div className="flex-shrink-0 w-16 h-16 rounded-lg bg-secondary-dark/5 dark:bg-secondary-dark/30 flex items-center justify-center">
                                 <span className="text-xs text-accent-dark">+{board.notes.length - 3}</span>
                               </div>
                             )}
@@ -529,7 +522,7 @@ export default function Home() {
                       )}
                     </Link>
 
-                    {/* 右上角菜单按钮 - YouMind风格 */}
+                    {/* Top right menu button - YouMind style */}
                     <div className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity">
                       <DropdownMenu open={openMenuId === board.id} onOpenChange={(open) => setOpenMenuId(open ? board.id : null)}>
                         <DropdownMenuTrigger asChild>

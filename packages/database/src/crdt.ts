@@ -6,7 +6,7 @@
  * 这里提供接口和基础实现框架
  */
 
-import { NoteMindDatabase } from './database';
+import { NoteMindDatabase } from './database.js';
 import { Block, Page, Link } from '@notemind/shared';
 
 export interface CRDTOperation {

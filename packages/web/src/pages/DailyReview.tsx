@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import ModuleNavBar from '@/components/ModuleNavBar';
 import { dailyReviewApi } from '@/services/api';
 import { Button } from '@/components/ui/button';
 import { useNavigate } from 'react-router-dom';
@@ -161,13 +162,15 @@ export default function DailyReview() {
   const progress = reviews.length > 0 ? Math.round(((currentIndex + 1) / reviews.length) * 100) : 0;
 
   return (
-    <div className="flex h-screen overflow-hidden bg-background-light dark:bg-background-dark text-gray-900 dark:text-white transition-colors duration-200">
-      {/* Sidebar Navigation - Mobile Reader设计 */}
-      <aside className="w-64 flex-shrink-0 border-r border-secondary-dark/30 bg-background-light dark:bg-background-dark flex flex-col justify-between p-4">
-        <div className="flex flex-col gap-6">
-          <div className="flex flex-col px-3">
+    <div className="flex flex-col h-screen overflow-hidden bg-background-light dark:bg-background-dark text-gray-900 dark:text-white transition-colors duration-200">
+      <ModuleNavBar />
+      <div className="flex flex-1 min-h-0">
+      {/* Sidebar Navigation - YouMind style, no harsh lines */}
+      <aside className="w-64 flex-shrink-0 bg-gray-50/50 dark:bg-gray-900/50 flex flex-col h-full overflow-hidden">
+        <div className="flex flex-col gap-6 flex-1 overflow-y-auto min-h-0 p-4">
+          <div className="flex flex-col px-3 flex-shrink-0">
             <Link to="/" className="flex items-center gap-2 mb-1 hover:opacity-80 transition-opacity cursor-pointer">
-              <div className="size-6 bg-primary rounded flex items-center justify-center">
+              <div className="size-6 bg-primary rounded-lg flex items-center justify-center">
                 <span className="material-symbols-outlined text-white text-sm">edit_note</span>
               </div>
               <h1 className="text-xl font-bold font-display tracking-tight">NoteMind</h1>
@@ -205,14 +208,14 @@ export default function DailyReview() {
             <div className="mt-4 flex flex-col gap-3 px-3">
               <p className="text-[10px] uppercase tracking-widest text-accent-dark font-bold">Performance</p>
               <div className="flex flex-col gap-2">
-                <div className="flex flex-col gap-1 p-3 bg-background-light dark:bg-secondary-dark rounded-lg border border-secondary-dark/30">
+                <div className="flex flex-col gap-1 p-3 bg-background-light dark:bg-secondary-dark rounded-xl">
                   <p className="text-accent-dark text-[11px] font-medium uppercase">Total Highlights</p>
                   <div className="flex items-end justify-between">
                     <p className="text-xl font-bold leading-none">{stats.totalHighlights.toLocaleString()}</p>
                     <p className="text-[#07880e] text-xs font-bold">+{stats.totalHighlightsChange}%</p>
                   </div>
                 </div>
-                <div className="flex flex-col gap-1 p-3 bg-background-light dark:bg-secondary-dark rounded-lg border border-secondary-dark/30">
+                <div className="flex flex-col gap-1 p-3 bg-background-light dark:bg-secondary-dark rounded-xl">
                   <p className="text-accent-dark text-[11px] font-medium uppercase">Current Streak</p>
                   <div className="flex items-end justify-between">
                     <p className="text-xl font-bold leading-none">{stats.currentStreak} Days</p>
@@ -223,7 +226,7 @@ export default function DailyReview() {
             </div>
           )}
         </div>
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-4 flex-shrink-0 p-4 pt-0 mt-auto">
           <Button className="flex items-center justify-center gap-2 w-full py-2.5 bg-primary text-white rounded-lg font-bold text-sm tracking-wide shadow-lg shadow-primary/20">
             <span className="material-symbols-outlined text-sm">add_circle</span>
             <span>New Capture</span>
@@ -357,6 +360,7 @@ export default function DailyReview() {
           )}
         </div>
       </main>
+      </div>
     </div>
   );
 }

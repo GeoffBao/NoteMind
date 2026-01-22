@@ -21,7 +21,10 @@ async function request<T>(
   options?: RequestInit
 ): Promise<ApiResponse<T>> {
   try {
-    const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+    const url = `${API_BASE_URL}${endpoint}`;
+    console.log('[API] Request:', url, options?.method || 'GET');
+    
+    const response = await fetch(url, {
       ...options,
       headers: {
         'Content-Type': 'application/json',
@@ -30,12 +33,32 @@ async function request<T>(
     });
 
     if (!response.ok) {
+      const errorText = await response.text();
+      console.error('[API] HTTP error:', response.status, errorText);
       throw new Error(`HTTP error! status: ${response.status}`);
     }
 
-    return await response.json();
+    const data = await response.json();
+    console.log('[API] Response:', endpoint, data.success ? 'success' : 'error');
+    return data;
   } catch (error) {
-    console.error('API request failed:', error);
+    console.error('[API] Request failed:', endpoint, error);
+    
+    // 如果是网络错误，提供更明确的错误信息
+    if (error instanceof TypeError && error.message.includes('fetch')) {
+      // 检查是否是连接被拒绝（后端未运行）
+      const isConnectionRefused = error.message.includes('Failed to fetch') || 
+                                   error.message.includes('NetworkError') ||
+                                   error.message.includes('Network request failed');
+      
+      return {
+        success: false,
+        error: isConnectionRefused 
+          ? `无法连接到后端服务器 (${API_BASE_URL})。请确保后端服务器正在运行。`
+          : 'Failed to fetch',
+      };
+    }
+    
     return {
       success: false,
       error: error instanceof Error ? error.message : 'Unknown error',
@@ -100,6 +123,27 @@ export const dailyReviewApi = {
     }),
 };
 
+// Whiteboard API (Heptabase-style: cards = sources + notes + creations, journals as sources)
+export interface WhiteboardCard {
+  id: string;
+  type: 'source' | 'note' | 'creation';
+  subType?: string;
+  title: string;
+  excerpt?: string;
+  thumbnailUrl?: string;
+  payload?: Record<string, unknown>;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export const whiteboardApi = {
+  getCards: (params?: { limit?: number }) => {
+    const q = new URLSearchParams();
+    if (params?.limit) q.set('limit', String(params.limit));
+    return request<WhiteboardCard[]>(`/api/whiteboard/cards?${q.toString()}`);
+  },
+};
+
 // Journals API
 export const journalsApi = {
   getList: (params?: { journalType?: string; startDate?: string; endDate?: string; limit?: number; offset?: number }) => {
@@ -122,4 +166,26 @@ export const journalsApi = {
   linkHighlight: (id: string, highlightId: string) => request(`/api/journals/${id}/highlights`, { method: 'POST', body: JSON.stringify({ highlightId }) }),
   unlinkSource: (id: string, sourceId: string) => request(`/api/journals/${id}/sources/${sourceId}`, { method: 'DELETE' }),
   unlinkHighlight: (id: string, highlightId: string) => request(`/api/journals/${id}/highlights/${highlightId}`, { method: 'DELETE' }),
+};
+
+// Graph API (knowledge graph: nodes + edges, optional Journals/Notes)
+export interface GraphNode {
+  id: string;
+  label: string;
+  type: 'page' | 'block' | 'tag' | 'journal' | 'note' | 'source' | 'creation';
+  group?: number;
+}
+export interface GraphEdge {
+  source: string;
+  target: string;
+  value?: number;
+}
+
+export const graphApi = {
+  getGraph: (params?: { includeJournals?: boolean; includeNotes?: boolean }) => {
+    const q = new URLSearchParams();
+    if (params?.includeJournals) q.set('includeJournals', '1');
+    if (params?.includeNotes) q.set('includeNotes', '1');
+    return request<{ nodes: GraphNode[]; edges: GraphEdge[] }>(`/api/graph?${q.toString()}`);
+  },
 };
