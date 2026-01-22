@@ -1,7 +1,8 @@
 import express from 'express';
 import { WebSocketServer, WebSocket } from 'ws';
 import { createServer } from 'http';
-import { CRDTOperation } from '@notemind/database';
+import cors from 'cors';
+// import { CRDTOperation } from '@notemind/database';
 
 const app = express();
 const server = createServer(app);
@@ -63,9 +64,9 @@ wss.on('connection', (ws: WebSocket) => {
 });
 
 // 处理同步操作
-function handleSync(client: Client, operations: CRDTOperation[]) {
+function handleSync(client: Client, operations: any[]) {
   // 广播操作到其他客户端
-  const broadcastOperations: CRDTOperation[] = [];
+  const broadcastOperations: any[] = [];
   
   for (const operation of operations) {
     // 验证操作
@@ -96,7 +97,7 @@ function handleSync(client: Client, operations: CRDTOperation[]) {
 }
 
 // 验证操作
-function validateOperation(operation: CRDTOperation): boolean {
+function validateOperation(operation: any): boolean {
   return (
     operation.id &&
     operation.type &&
@@ -109,6 +110,23 @@ function validateOperation(operation: CRDTOperation): boolean {
 
 // HTTP API
 app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+// CORS middleware
+app.use(cors({
+  origin: '*',
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+}));
+
+// API Routes
+import libraryRouter from './routes/library.js';
+import readerRouter from './routes/reader.js';
+import dailyReviewRouter from './routes/daily-review.js';
+
+app.use('/api/library', libraryRouter);
+app.use('/api/reader', readerRouter);
+app.use('/api/daily-review', dailyReviewRouter);
 
 app.get('/health', (req, res) => {
   res.json({ status: 'ok', clients: clients.size });

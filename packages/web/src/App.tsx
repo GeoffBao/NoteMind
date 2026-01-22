@@ -8,6 +8,8 @@ import LogseqSplitView from './pages/LogseqSplitView';
 import Graph from './pages/Graph';
 import Readwise from './pages/Readwise';
 import AI from './pages/AI';
+import Library from './pages/Library';
+import DailyReview from './pages/DailyReview';
 
 function App() {
   return (
@@ -21,6 +23,8 @@ function App() {
         <Route path="/graph" element={<Graph />} />
         <Route path="/readwise" element={<Readwise />} />
         <Route path="/ai" element={<AI />} />
+        <Route path="/library" element={<Library />} />
+        <Route path="/daily-review" element={<DailyReview />} />
       </Routes>
     </Layout>
   );
