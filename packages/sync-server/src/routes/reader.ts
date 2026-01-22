@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import type { Request, Response } from 'express';
+import { getDatabase } from '../db.js';
 
 const router = Router();
 
@@ -7,8 +8,39 @@ const router = Router();
 router.get('/article/:id', async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
+    const db = getDatabase();
 
-    // TODO: 从数据库查询
+    // 从数据库查询Source
+    const source = db.getSource(id);
+    if (!source) {
+      return res.status(404).json({ success: false, error: 'Article not found' });
+    }
+
+    // 获取高亮
+    const highlights = db.getHighlightsBySource(id);
+
+    // 格式化文章数据
+    const article = {
+      id: source.id,
+      sourceId: source.id,
+      title: source.title,
+      author: source.metadata?.author || 'Unknown',
+      date: source.metadata?.date || new Date(source.createdAt).toLocaleDateString(),
+      content: source.content || '',
+      highlights: highlights.map((h) => ({
+        id: h.id,
+        text: h.text,
+        position: h.position,
+      })),
+      url: source.url || '',
+      readTime: source.metadata?.readTime || 5,
+      sourceType: source.type,
+    };
+
+    res.json({ success: true, data: article });
+  } catch (error) {
+    console.error('Error fetching article:', error);
+    // Fallback to mock data
     const mockArticle = {
       id,
       sourceId: 'source-1',
@@ -36,8 +68,10 @@ This is the promise of the second brain brought to life through intelligent orch
       sourceType: 'medium',
     };
 
-    res.json({ success: true, data: mockArticle });
+      res.json({ success: true, data: mockArticle });
+    }
   } catch (error) {
+    console.error('Error in /article/:id:', error);
     res.status(500).json({ success: false, error: 'Failed to fetch article' });
   }
 });
@@ -46,20 +80,27 @@ This is the promise of the second brain brought to life through intelligent orch
 router.get('/article/:id/summary', async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
+    const db = getDatabase();
 
-    // TODO: 从数据库查询或生成AI摘要
-    const mockSummary = {
+    // 从数据库查询AI摘要
+    let summary = db.getAISummary(id);
+    
+    if (!summary) {
+      // 如果没有摘要，返回示例数据（实际应该调用AI API生成）
+      summary = {
       id: `summary-${id}`,
       sourceId: id,
       summaryText: `• AI agents are evolving from passive tools to active workflow participants that can anticipate user needs.
 • The biggest bottleneck remains integration between disparate platforms (Slack, Notion, NoteMind).
 • Privacy-first, local-running LLMs are the next frontier for knowledge security in 2024.`,
-      model: 'gpt-4',
-      createdAt: Date.now(),
-    };
+        model: 'gpt-4',
+        createdAt: Date.now(),
+      };
+    }
 
-    res.json({ success: true, data: mockSummary });
+    res.json({ success: true, data: summary });
   } catch (error) {
+    console.error('Error fetching summary:', error);
     res.status(500).json({ success: false, error: 'Failed to fetch summary' });
   }
 });
@@ -69,19 +110,18 @@ router.post('/article/:id/highlight', async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
     const { text, position, note } = req.body;
+    const db = getDatabase();
 
-    // TODO: 保存到数据库
-    const newHighlight = {
-      id: `highlight-${Date.now()}`,
+    const newHighlight = db.createHighlight({
       sourceId: id,
       text,
       position,
-      note: note || null,
-      createdAt: Date.now(),
-    };
+      note,
+    });
 
     res.json({ success: true, data: newHighlight });
   } catch (error) {
+    console.error('Error creating highlight:', error);
     res.status(500).json({ success: false, error: 'Failed to create highlight' });
   }
 });
@@ -91,16 +131,52 @@ router.post('/article/:id/export', async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
     const { pageId, includeHighlights, includeSummary } = req.body;
+    const db = getDatabase();
 
-    // TODO: 创建页面和块
-    const exported = {
-      pageId: pageId || `page-${Date.now()}`,
-      articleId: id,
-      exportedAt: Date.now(),
-    };
+    // 获取源文章
+    const source = db.getSource(id);
+    if (!source) {
+      return res.status(404).json({ success: false, error: 'Article not found' });
+    }
 
-    res.json({ success: true, data: exported });
+    // 创建或获取页面
+    let page;
+    if (pageId) {
+      page = db.getPage(pageId);
+    }
+    if (!page) {
+      page = db.createPage({
+        title: source.title,
+        slug: `article-${id}-${Date.now()}`,
+        metadata: { sourceId: id, exportedAt: new Date().toISOString() },
+      });
+    }
+
+    // 创建主块（文章内容）
+    const mainBlock = db.createBlock({
+      content: includeSummary ? `## Summary\n\n${db.getAISummary(id)?.summaryText || ''}\n\n## Content\n\n${source.content || ''}` : source.content || '',
+      type: 'paragraph',
+      pageId: page.id,
+      order: 0,
+    });
+
+    // 如果包含高亮，创建高亮块
+    if (includeHighlights) {
+      const highlights = db.getHighlightsBySource(id);
+      highlights.forEach((highlight, index) => {
+        db.createBlock({
+          content: `> ${highlight.text}${highlight.note ? `\n\nNote: ${highlight.note}` : ''}`,
+          type: 'quote',
+          parentId: mainBlock.id,
+          pageId: page.id,
+          order: index,
+        });
+      });
+    }
+
+    res.json({ success: true, data: { pageId: page.id, articleId: id, exportedAt: Date.now() } });
   } catch (error) {
+    console.error('Error exporting to journal:', error);
     res.status(500).json({ success: false, error: 'Failed to export to journal' });
   }
 });

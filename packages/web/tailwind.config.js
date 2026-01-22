@@ -67,5 +67,8 @@ export default {
       },
     },
   },
-  plugins: [require('tailwindcss-animate')],
+  plugins: [
+    require('tailwindcss-animate'),
+    // Note: @tailwindcss/typography is optional, prose classes will work if installed
+  ],
 };

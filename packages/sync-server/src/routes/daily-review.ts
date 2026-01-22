@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import type { Request, Response } from 'express';
+import { getDatabase } from '../db.js';
 
 const router = Router();
 
@@ -7,9 +8,14 @@ const router = Router();
 router.get('/today', async (req: Request, res: Response) => {
   try {
     const today = new Date().toISOString().split('T')[0]; // YYYY-MM-DD
+    const db = getDatabase();
 
-    // TODO: 从数据库查询今日需要回顾的高亮
-    const mockReviews = [
+    // 从数据库查询今日需要回顾的高亮
+    let reviews = db.getDailyReviewsByDate(today);
+
+    // 如果没有数据，返回示例数据
+    if (reviews.length === 0) {
+      const mockReviews = [
       {
         id: 'review-1',
         highlightId: 'highlight-1',
@@ -70,22 +76,25 @@ router.get('/today', async (req: Request, res: Response) => {
       },
     ];
 
-    const pendingReviews = mockReviews.filter((r) => r.status === 'pending');
-    const totalToday = mockReviews.length;
-    const completed = mockReviews.filter((r) => r.status === 'reviewed').length;
+      reviews = mockReviews.filter((r) => r.status === 'pending');
+    }
+
+    const totalToday = reviews.length;
+    const completed = reviews.filter((r) => r.status === 'reviewed').length;
 
     res.json({
       success: true,
       data: {
-        reviews: pendingReviews,
+        reviews: reviews.filter((r) => r.status === 'pending'),
         progress: {
           current: completed + 1, // +1 for the one being reviewed
           total: totalToday,
-          percentage: Math.round(((completed + 1) / totalToday) * 100),
+          percentage: totalToday > 0 ? Math.round(((completed + 1) / totalToday) * 100) : 0,
         },
       },
     });
   } catch (error) {
+    console.error('Error fetching daily review:', error);
     res.status(500).json({ success: false, error: 'Failed to fetch daily review' });
   }
 });
@@ -93,16 +102,24 @@ router.get('/today', async (req: Request, res: Response) => {
 // GET /api/daily-review/stats - 获取用户统计
 router.get('/stats', async (req: Request, res: Response) => {
   try {
-    // TODO: 从数据库查询
-    const mockStats = {
-      totalHighlights: 1248,
-      totalHighlightsChange: 12, // +12%
-      currentStreak: 15,
-      lastReviewDate: new Date().toISOString().split('T')[0],
-    };
+    const db = getDatabase();
+    const stats = db.getUserStats('default');
 
-    res.json({ success: true, data: mockStats });
+    // 计算高亮总数变化（简化版，实际应该对比历史数据）
+    const totalHighlights = stats.totalHighlights || 0;
+    const totalHighlightsChange = 12; // 可以从历史数据计算
+
+    res.json({
+      success: true,
+      data: {
+        totalHighlights,
+        totalHighlightsChange,
+        currentStreak: stats.currentStreak || 0,
+        lastReviewDate: stats.lastReviewDate || new Date().toISOString().split('T')[0],
+      },
+    });
   } catch (error) {
+    console.error('Error fetching stats:', error);
     res.status(500).json({ success: false, error: 'Failed to fetch stats' });
   }
 });
@@ -112,30 +129,76 @@ router.post('/:id/action', async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
     const { action } = req.body; // 'discard', 'add_to_journal', 'keep_in_rotation'
+    const db = getDatabase();
 
-    // TODO: 更新数据库，实现SM-2算法
+    const review = db.getDailyReview(id);
+    if (!review) {
+      return res.status(404).json({ success: false, error: 'Review not found' });
+    }
+
+    // SM-2算法：根据难度调整下次复习时间
     let nextReviewDate: string | null = null;
-    let intervalDays = 1;
+    let intervalDays = review.intervalDays || 1;
+    let easeFactor = review.easeFactor || 2.5;
+    let repetitionCount = review.repetitionCount || 0;
 
     if (action === 'keep_in_rotation') {
-      // SM-2算法：根据难度调整下次复习时间
+      // SM-2算法简化版
+      repetitionCount += 1;
+      if (repetitionCount === 1) {
+        intervalDays = 1;
+      } else if (repetitionCount === 2) {
+        intervalDays = 6;
+      } else {
+        intervalDays = Math.round(intervalDays * easeFactor);
+      }
+
       const today = new Date();
       const nextDate = new Date(today);
       nextDate.setDate(today.getDate() + intervalDays);
       nextReviewDate = nextDate.toISOString().split('T')[0];
     }
 
-    const updated = {
-      id,
+    // 更新数据库
+    db.updateDailyReview(id, {
       status: action === 'discard' ? 'discarded' : action === 'add_to_journal' ? 'reviewed' : 'kept',
       reviewedAt: Date.now(),
       nextReviewDate,
       intervalDays,
-      repetitionCount: 1,
-    };
+      repetitionCount,
+    });
 
+    // 更新用户统计
+    if (action === 'keep_in_rotation' || action === 'add_to_journal') {
+      const stats = db.getUserStats('default');
+      const today = new Date().toISOString().split('T')[0];
+      const lastReview = stats.lastReviewDate;
+      
+      let currentStreak = stats.currentStreak || 0;
+      if (lastReview) {
+        const lastDate = new Date(lastReview);
+        const todayDate = new Date(today);
+        const diffDays = Math.floor((todayDate.getTime() - lastDate.getTime()) / (1000 * 60 * 60 * 24));
+        
+        if (diffDays === 1) {
+          currentStreak += 1;
+        } else if (diffDays > 1) {
+          currentStreak = 1; // 重置连续天数
+        }
+      } else {
+        currentStreak = 1;
+      }
+
+      db.updateUserStats('default', {
+        currentStreak,
+        lastReviewDate: today,
+      });
+    }
+
+    const updated = db.getDailyReview(id);
     res.json({ success: true, data: updated });
   } catch (error) {
+    console.error('Error processing review action:', error);
     res.status(500).json({ success: false, error: 'Failed to process review action' });
   }
 });

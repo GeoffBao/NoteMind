@@ -141,9 +141,37 @@ app.get('/clients', (req, res) => {
   });
 });
 
+// 初始化数据库
+import { getDatabase, closeDatabase } from './db.js';
+import { seedDatabase } from './routes/seed.js';
+
+// 初始化数据库并填充示例数据（仅在开发环境）
+if (process.env.NODE_ENV !== 'production') {
+  const db = getDatabase();
+  // 检查是否需要种子数据
+  const feeds = db.getAllRssFeeds();
+  if (feeds.length === 0) {
+    seedDatabase();
+  }
+}
+
+// 优雅关闭
+process.on('SIGINT', () => {
+  console.log('Shutting down gracefully...');
+  closeDatabase();
+  process.exit(0);
+});
+
+process.on('SIGTERM', () => {
+  console.log('Shutting down gracefully...');
+  closeDatabase();
+  process.exit(0);
+});
+
 const PORT = process.env.PORT || 3001;
 
 server.listen(PORT, () => {
   console.log(`Sync server running on port ${PORT}`);
   console.log(`WebSocket server ready at ws://localhost:${PORT}`);
+  console.log(`Database initialized`);
 });

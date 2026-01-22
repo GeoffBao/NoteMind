@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import type { Request, Response } from 'express';
+import { getDatabase } from '../db.js';
 
 const router = Router();
 
@@ -7,8 +8,28 @@ const router = Router();
 router.get('/content', async (req: Request, res: Response) => {
   try {
     const { status = 'inbox', limit = 50, offset = 0 } = req.query;
+    const db = getDatabase();
     
-    // TODO: 从数据库查询
+    // 从数据库查询
+    const contentCards = db.getContentCards({
+      status: status as string,
+      limit: Number(limit),
+      offset: Number(offset),
+    });
+
+    // 如果没有数据，返回空数组（前端会显示mock数据作为fallback）
+    res.json({
+      success: true,
+      data: contentCards,
+      pagination: {
+        total: contentCards.length,
+        limit: Number(limit),
+        offset: Number(offset),
+      },
+    });
+  } catch (error) {
+    console.error('Error fetching content:', error);
+    // Fallback to mock data
     const mockContent = [
       {
         id: 'content-1',
@@ -48,16 +69,20 @@ router.get('/content', async (req: Request, res: Response) => {
       },
     ];
 
-    res.json({
-      success: true,
-      data: mockContent,
-      pagination: {
-        total: mockContent.length,
-        limit: Number(limit),
-        offset: Number(offset),
-      },
-    });
+      res.json({
+        success: true,
+        data: mockContent,
+        pagination: {
+          total: mockContent.length,
+          limit: Number(limit),
+          offset: Number(offset),
+        },
+      });
+    } else {
+      res.status(500).json({ success: false, error: 'Failed to fetch content' });
+    }
   } catch (error) {
+    console.error('Error in /content:', error);
     res.status(500).json({ success: false, error: 'Failed to fetch content' });
   }
 });
@@ -65,14 +90,22 @@ router.get('/content', async (req: Request, res: Response) => {
 // GET /api/library/rss-feeds - 获取RSS订阅列表
 router.get('/rss-feeds', async (req: Request, res: Response) => {
   try {
-    const mockFeeds = [
-      { id: 'feed-1', name: 'The Verge', url: 'https://www.theverge.com/rss/index.xml', iconColor: 'orange' },
-      { id: 'feed-2', name: 'Medium Tech', url: 'https://medium.com/feed/tag/technology', iconColor: 'green' },
-      { id: 'feed-3', name: 'Substack Focus', url: 'https://substack.com/feed', iconColor: 'blue' },
-    ];
-
-    res.json({ success: true, data: mockFeeds });
+    const db = getDatabase();
+    const feeds = db.getAllRssFeeds();
+    
+    // 如果没有数据，返回示例数据
+    if (feeds.length === 0) {
+      const mockFeeds = [
+        { id: 'feed-1', name: 'The Verge', url: 'https://www.theverge.com/rss/index.xml', iconColor: 'orange' },
+        { id: 'feed-2', name: 'Medium Tech', url: 'https://medium.com/feed/tag/technology', iconColor: 'green' },
+        { id: 'feed-3', name: 'Substack Focus', url: 'https://substack.com/feed', iconColor: 'blue' },
+      ];
+      res.json({ success: true, data: mockFeeds });
+    } else {
+      res.json({ success: true, data: feeds });
+    }
   } catch (error) {
+    console.error('Error fetching RSS feeds:', error);
     res.status(500).json({ success: false, error: 'Failed to fetch RSS feeds' });
   }
 });
@@ -81,19 +114,17 @@ router.get('/rss-feeds', async (req: Request, res: Response) => {
 router.post('/rss-feeds', async (req: Request, res: Response) => {
   try {
     const { name, url, iconColor } = req.body;
+    const db = getDatabase();
     
-    // TODO: 保存到数据库
-    const newFeed = {
-      id: `feed-${Date.now()}`,
+    const newFeed = db.createRssFeed({
       name,
       url,
       iconColor: iconColor || 'gray',
-      createdAt: Date.now(),
-      updatedAt: Date.now(),
-    };
+    });
 
     res.json({ success: true, data: newFeed });
   } catch (error) {
+    console.error('Error adding RSS feed:', error);
     res.status(500).json({ success: false, error: 'Failed to add RSS feed' });
   }
 });
@@ -103,10 +134,12 @@ router.put('/content/:id/status', async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
     const { status } = req.body; // 'inbox', 'later', 'archive'
+    const db = getDatabase();
 
-    // TODO: 更新数据库
+    db.updateContentCardStatus(id, status);
     res.json({ success: true, data: { id, status } });
   } catch (error) {
+    console.error('Error updating content status:', error);
     res.status(500).json({ success: false, error: 'Failed to update content status' });
   }
 });

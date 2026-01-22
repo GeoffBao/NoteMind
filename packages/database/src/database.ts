@@ -32,16 +32,21 @@ export class NoteMindDatabase {
     }
   }
 
+  private generateId(): string {
+    return `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+  }
+
   // Block operations
-  createBlock(block: Omit<Block, 'id' | 'createdAt' | 'updatedAt'> & { id: string }): Block {
+  createBlock(block: Omit<Block, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }): Block {
     const now = Date.now();
+    const id = block.id || this.generateId();
     this.db
       .prepare(
         `INSERT INTO blocks (id, content, type, parent_id, page_id, order_index, metadata, created_at, updated_at)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
       )
       .run(
-        block.id || this.generateId(),
+        id,
         block.content,
         block.type,
         block.parentId,
@@ -52,7 +57,7 @@ export class NoteMindDatabase {
         now
       );
 
-    return this.getBlock(block.id)!;
+    return this.getBlock(id)!;
   }
 
   getBlock(id: string): Block | null {
@@ -134,15 +139,16 @@ export class NoteMindDatabase {
   }
 
   // Page operations
-  createPage(page: Omit<Page, 'id' | 'createdAt' | 'updatedAt'> & { id: string }): Page {
+  createPage(page: Omit<Page, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }): Page {
     const now = Date.now();
+    const id = page.id || this.generateId();
     this.db
       .prepare(
         `INSERT INTO pages (id, title, slug, metadata, created_at, updated_at)
          VALUES (?, ?, ?, ?, ?, ?)`
       )
       .run(
-        page.id || this.generateId(),
+        id,
         page.title,
         page.slug,
         JSON.stringify(page.metadata || {}),
@@ -150,7 +156,7 @@ export class NoteMindDatabase {
         now
       );
 
-    return this.getPage(page.id)!;
+    return this.getPage(id)!;
   }
 
   getPage(id: string): Page | null {
@@ -193,16 +199,49 @@ export class NoteMindDatabase {
     }));
   }
 
+  updatePage(id: string, updates: Partial<Page>): Page {
+    const setClauses: string[] = [];
+    const values: any[] = [];
+
+    if (updates.title !== undefined) {
+      setClauses.push('title = ?');
+      values.push(updates.title);
+    }
+    if (updates.slug !== undefined) {
+      setClauses.push('slug = ?');
+      values.push(updates.slug);
+    }
+    if (updates.metadata !== undefined) {
+      setClauses.push('metadata = ?');
+      values.push(JSON.stringify(updates.metadata));
+    }
+
+    setClauses.push('updated_at = ?');
+    values.push(Date.now());
+    values.push(id);
+
+    this.db
+      .prepare(`UPDATE pages SET ${setClauses.join(', ')} WHERE id = ?`)
+      .run(...values);
+
+    return this.getPage(id)!;
+  }
+
+  deletePage(id: string): void {
+    this.db.prepare('DELETE FROM pages WHERE id = ?').run(id);
+  }
+
   // Link operations
-  createLink(link: Omit<Link, 'id' | 'createdAt'> & { id: string }): Link {
+  createLink(link: Omit<Link, 'id' | 'createdAt'> & { id?: string }): Link {
     const now = Date.now();
+    const id = link.id || this.generateId();
     this.db
       .prepare(
         `INSERT INTO links (id, source_id, target_id, source_type, target_type, created_at)
          VALUES (?, ?, ?, ?, ?, ?)`
       )
       .run(
-        link.id || this.generateId(),
+        id,
         link.sourceId,
         link.targetId,
         link.sourceType,
@@ -210,7 +249,7 @@ export class NoteMindDatabase {
         now
       );
 
-    return this.getLink(link.id)!;
+    return this.getLink(id)!;
   }
 
   getLink(id: string): Link | null {
@@ -257,9 +296,455 @@ export class NoteMindDatabase {
     }));
   }
 
-  // Utility
-  private generateId(): string {
-    return `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+  // Content Cards operations (Library)
+  createContentCard(data: {
+    sourceId: string;
+    title: string;
+    excerpt?: string;
+    imageUrl?: string;
+    sourceType: string;
+    readTime?: number;
+    status?: 'inbox' | 'later' | 'archive';
+    metadata?: any;
+  }) {
+    const now = Date.now();
+    const id = this.generateId();
+    this.db
+      .prepare(
+        `INSERT INTO content_cards (id, source_id, title, excerpt, image_url, source_type, read_time, status, metadata, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      )
+      .run(
+        id,
+        data.sourceId,
+        data.title,
+        data.excerpt || '',
+        data.imageUrl || '',
+        data.sourceType,
+        data.readTime || 0,
+        data.status || 'inbox',
+        JSON.stringify(data.metadata || {}),
+        now,
+        now
+      );
+    return this.getContentCard(id);
+  }
+
+  getContentCard(id: string): any {
+    const row = this.db.prepare('SELECT * FROM content_cards WHERE id = ?').get(id) as any;
+    if (!row) return null;
+    return {
+      id: row.id,
+      sourceId: row.source_id,
+      title: row.title,
+      excerpt: row.excerpt,
+      imageUrl: row.image_url,
+      sourceType: row.source_type,
+      readTime: row.read_time,
+      status: row.status,
+      metadata: row.metadata ? JSON.parse(row.metadata) : {},
+      createdAt: row.created_at,
+      updatedAt: row.updated_at,
+    };
+  }
+
+  getContentCards(params: { status?: string; limit?: number; offset?: number }): any[] {
+    let query = 'SELECT * FROM content_cards';
+    const conditions: string[] = [];
+    const values: any[] = [];
+
+    if (params.status) {
+      conditions.push('status = ?');
+      values.push(params.status);
+    }
+
+    if (conditions.length > 0) {
+      query += ' WHERE ' + conditions.join(' AND ');
+    }
+
+    query += ' ORDER BY created_at DESC LIMIT ? OFFSET ?';
+    values.push(params.limit || 50, params.offset || 0);
+
+    const rows = this.db.prepare(query).all(...values) as any[];
+    return rows.map((row) => ({
+      id: row.id,
+      sourceId: row.source_id,
+      title: row.title,
+      excerpt: row.excerpt,
+      imageUrl: row.image_url,
+      sourceType: row.source_type,
+      readTime: row.read_time,
+      status: row.status,
+      metadata: row.metadata ? JSON.parse(row.metadata) : {},
+      createdAt: row.created_at,
+      updatedAt: row.updated_at,
+    }));
+  }
+
+  updateContentCardStatus(id: string, status: 'inbox' | 'later' | 'archive'): void {
+    this.db
+      .prepare('UPDATE content_cards SET status = ?, updated_at = ? WHERE id = ?')
+      .run(status, Date.now(), id);
+  }
+
+  // RSS Feeds operations
+  createRssFeed(data: { name: string; url: string; iconColor?: string; metadata?: any }) {
+    const now = Date.now();
+    const id = this.generateId();
+    this.db
+      .prepare(
+        `INSERT INTO rss_feeds (id, name, url, icon_color, metadata, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?)`
+      )
+      .run(
+        id,
+        data.name,
+        data.url,
+        data.iconColor || 'gray',
+        JSON.stringify(data.metadata || {}),
+        now,
+        now
+      );
+    return this.getRssFeed(id);
+  }
+
+  getRssFeed(id: string): any {
+    const row = this.db.prepare('SELECT * FROM rss_feeds WHERE id = ?').get(id) as any;
+    if (!row) return null;
+    return {
+      id: row.id,
+      name: row.name,
+      url: row.url,
+      iconColor: row.icon_color,
+      metadata: row.metadata ? JSON.parse(row.metadata) : {},
+      createdAt: row.created_at,
+      updatedAt: row.updated_at,
+    };
+  }
+
+  getAllRssFeeds(): any[] {
+    const rows = this.db.prepare('SELECT * FROM rss_feeds ORDER BY name').all() as any[];
+    return rows.map((row) => ({
+      id: row.id,
+      name: row.name,
+      url: row.url,
+      iconColor: row.icon_color,
+      metadata: row.metadata ? JSON.parse(row.metadata) : {},
+      createdAt: row.created_at,
+      updatedAt: row.updated_at,
+    }));
+  }
+
+  // Highlights operations
+  createHighlight(data: {
+    sourceId: string;
+    text: string;
+    position: number;
+    note?: string;
+  }): Highlight {
+    const now = Date.now();
+    const id = this.generateId();
+    this.db
+      .prepare(
+        `INSERT INTO highlights (id, source_id, text, position, note, created_at)
+         VALUES (?, ?, ?, ?, ?, ?)`
+      )
+      .run(id, data.sourceId, data.text, data.position, data.note || null, now);
+
+    return {
+      id,
+      sourceId: data.sourceId,
+      text: data.text,
+      position: data.position,
+      note: data.note,
+      createdAt: new Date(now),
+    };
+  }
+
+  getHighlightsBySource(sourceId: string): Highlight[] {
+    const rows = this.db
+      .prepare('SELECT * FROM highlights WHERE source_id = ? ORDER BY position')
+      .all(sourceId) as any[];
+    return rows.map((row) => ({
+      id: row.id,
+      sourceId: row.source_id,
+      text: row.text,
+      position: row.position,
+      note: row.note,
+      createdAt: new Date(row.created_at),
+    }));
+  }
+
+  // Sources operations
+  createSource(data: {
+    type: 'article' | 'video' | 'pdf' | 'rss' | 'twitter' | 'youtube';
+    title: string;
+    url?: string;
+    content?: string;
+    metadata?: any;
+  }): Source {
+    const now = Date.now();
+    const id = this.generateId();
+    this.db
+      .prepare(
+        `INSERT INTO sources (id, type, title, url, content, metadata, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+      )
+      .run(
+        id,
+        data.type,
+        data.title,
+        data.url || null,
+        data.content || null,
+        JSON.stringify(data.metadata || {}),
+        now,
+        now
+      );
+
+    return this.getSource(id)!;
+  }
+
+  getSource(id: string): Source | null {
+    const row = this.db.prepare('SELECT * FROM sources WHERE id = ?').get(id) as any;
+    if (!row) return null;
+    return {
+      id: row.id,
+      type: row.type as any,
+      title: row.title,
+      url: row.url,
+      content: row.content,
+      metadata: row.metadata ? JSON.parse(row.metadata) : {},
+      createdAt: new Date(row.created_at),
+      updatedAt: new Date(row.updated_at),
+    };
+  }
+
+  // Daily Review operations
+  createDailyReview(data: {
+    highlightId: string;
+    reviewDate: string; // YYYY-MM-DD
+    status?: 'pending' | 'reviewed' | 'discarded' | 'kept';
+    easeFactor?: number;
+    intervalDays?: number;
+    repetitionCount?: number;
+  }) {
+    const now = Date.now();
+    const id = this.generateId();
+    this.db
+      .prepare(
+        `INSERT INTO daily_reviews (id, highlight_id, review_date, status, ease_factor, interval_days, repetition_count, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+      )
+      .run(
+        id,
+        data.highlightId,
+        data.reviewDate,
+        data.status || 'pending',
+        data.easeFactor || 2.5,
+        data.intervalDays || 1,
+        data.repetitionCount || 0,
+        now
+      );
+    return this.getDailyReview(id);
+  }
+
+  getDailyReview(id: string): any {
+    const row = this.db.prepare('SELECT * FROM daily_reviews WHERE id = ?').get(id) as any;
+    if (!row) return null;
+    return {
+      id: row.id,
+      highlightId: row.highlight_id,
+      reviewDate: row.review_date,
+      status: row.status,
+      reviewedAt: row.reviewed_at ? new Date(row.reviewed_at) : null,
+      nextReviewDate: row.next_review_date,
+      easeFactor: row.ease_factor,
+      intervalDays: row.interval_days,
+      repetitionCount: row.repetition_count,
+      createdAt: new Date(row.created_at),
+    };
+  }
+
+  getDailyReviewsByDate(date: string): any[] {
+    const rows = this.db
+      .prepare(
+        `SELECT dr.*, h.text, h.source_id, s.title as source_title, s.metadata as source_metadata
+         FROM daily_reviews dr
+         JOIN highlights h ON dr.highlight_id = h.id
+         LEFT JOIN sources s ON h.source_id = s.id
+         WHERE dr.review_date = ? AND dr.status = 'pending'
+         ORDER BY dr.created_at`
+      )
+      .all(date) as any[];
+
+    return rows.map((row) => ({
+      id: row.id,
+      highlightId: row.highlight_id,
+      highlight: {
+        id: row.highlight_id,
+        text: row.text,
+        source: {
+          id: row.source_id,
+          title: row.source_title || 'Unknown',
+          author: row.source_metadata ? JSON.parse(row.source_metadata).author : 'Unknown',
+          chapter: row.source_metadata ? JSON.parse(row.source_metadata).chapter : '',
+          coverImage: row.source_metadata ? JSON.parse(row.source_metadata).coverImage : '',
+        },
+      },
+      reviewDate: row.review_date,
+      status: row.status,
+      repetitionCount: row.repetition_count,
+      intervalDays: row.interval_days,
+    }));
+  }
+
+  updateDailyReview(id: string, updates: {
+    status?: 'pending' | 'reviewed' | 'discarded' | 'kept';
+    reviewedAt?: number;
+    nextReviewDate?: string;
+    easeFactor?: number;
+    intervalDays?: number;
+    repetitionCount?: number;
+  }) {
+    const setClauses: string[] = [];
+    const values: any[] = [];
+
+    if (updates.status !== undefined) {
+      setClauses.push('status = ?');
+      values.push(updates.status);
+    }
+    if (updates.reviewedAt !== undefined) {
+      setClauses.push('reviewed_at = ?');
+      values.push(updates.reviewedAt);
+    }
+    if (updates.nextReviewDate !== undefined) {
+      setClauses.push('next_review_date = ?');
+      values.push(updates.nextReviewDate);
+    }
+    if (updates.easeFactor !== undefined) {
+      setClauses.push('ease_factor = ?');
+      values.push(updates.easeFactor);
+    }
+    if (updates.intervalDays !== undefined) {
+      setClauses.push('interval_days = ?');
+      values.push(updates.intervalDays);
+    }
+    if (updates.repetitionCount !== undefined) {
+      setClauses.push('repetition_count = ?');
+      values.push(updates.repetitionCount);
+    }
+
+    if (setClauses.length === 0) return;
+
+    values.push(id);
+    this.db
+      .prepare(`UPDATE daily_reviews SET ${setClauses.join(', ')} WHERE id = ?`)
+      .run(...values);
+  }
+
+  // User Stats operations
+  getUserStats(userId: string = 'default'): any {
+    const row = this.db.prepare('SELECT * FROM user_stats WHERE id = ?').get(userId) as any;
+    if (!row) {
+      // 创建默认统计
+      const now = Date.now();
+      this.db
+        .prepare(
+          `INSERT INTO user_stats (id, user_id, total_highlights, current_streak, last_review_date, updated_at)
+           VALUES (?, ?, 0, 0, NULL, ?)`
+        )
+        .run(userId, userId, now);
+      return {
+        id: userId,
+        userId,
+        totalHighlights: 0,
+        currentStreak: 0,
+        lastReviewDate: null,
+        metadata: {},
+        updatedAt: now,
+      };
+    }
+    return {
+      id: row.id,
+      userId: row.user_id,
+      totalHighlights: row.total_highlights,
+      currentStreak: row.current_streak,
+      lastReviewDate: row.last_review_date,
+      metadata: row.metadata ? JSON.parse(row.metadata) : {},
+      updatedAt: row.updated_at,
+    };
+  }
+
+  updateUserStats(userId: string = 'default', updates: {
+    totalHighlights?: number;
+    currentStreak?: number;
+    lastReviewDate?: string;
+    metadata?: any;
+  }) {
+    const setClauses: string[] = [];
+    const values: any[] = [];
+
+    if (updates.totalHighlights !== undefined) {
+      setClauses.push('total_highlights = ?');
+      values.push(updates.totalHighlights);
+    }
+    if (updates.currentStreak !== undefined) {
+      setClauses.push('current_streak = ?');
+      values.push(updates.currentStreak);
+    }
+    if (updates.lastReviewDate !== undefined) {
+      setClauses.push('last_review_date = ?');
+      values.push(updates.lastReviewDate);
+    }
+    if (updates.metadata !== undefined) {
+      setClauses.push('metadata = ?');
+      values.push(JSON.stringify(updates.metadata));
+    }
+
+    setClauses.push('updated_at = ?');
+    values.push(Date.now());
+    values.push(userId);
+
+    this.db
+      .prepare(`UPDATE user_stats SET ${setClauses.join(', ')} WHERE id = ?`)
+      .run(...values);
+  }
+
+  // AI Summary operations
+  createAISummary(data: {
+    sourceId: string;
+    summaryText: string;
+    model?: string;
+  }) {
+    const now = Date.now();
+    const id = this.generateId();
+    this.db
+      .prepare(
+        `INSERT INTO ai_summaries (id, source_id, summary_text, model, created_at)
+         VALUES (?, ?, ?, ?, ?)`
+      )
+      .run(id, data.sourceId, data.summaryText, data.model || 'gpt-4', now);
+    return {
+      id,
+      sourceId: data.sourceId,
+      summaryText: data.summaryText,
+      model: data.model || 'gpt-4',
+      createdAt: now,
+    };
+  }
+
+  getAISummary(sourceId: string): any {
+    const row = this.db
+      .prepare('SELECT * FROM ai_summaries WHERE source_id = ? ORDER BY created_at DESC LIMIT 1')
+      .get(sourceId) as any;
+    if (!row) return null;
+    return {
+      id: row.id,
+      sourceId: row.source_id,
+      summaryText: row.summary_text,
+      model: row.model,
+      createdAt: row.created_at,
+    };
   }
 
   close(): void {

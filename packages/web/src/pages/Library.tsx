@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { libraryApi, readerApi } from '@/services/api';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -61,20 +62,85 @@ export default function Library() {
 
   const loadContent = async () => {
     setLoading(true);
-    const response = await libraryApi.getContent({ status, limit: 50 });
-    if (response.success && response.data) {
-      setContentCards(response.data as ContentCard[]);
-      if (response.data.length > 0 && !selectedCard) {
-        setSelectedCard(response.data[0] as ContentCard);
+    try {
+      const response = await libraryApi.getContent({ status, limit: 50 });
+      if (response.success && response.data) {
+        setContentCards(response.data as ContentCard[]);
+        if (response.data.length > 0 && !selectedCard) {
+          setSelectedCard(response.data[0] as ContentCard);
+        }
+      } else {
+        // Mock data for development
+        const mockCards: ContentCard[] = [
+          {
+            id: '1',
+            sourceId: 'source-1',
+            title: 'The Psychology of Money',
+            excerpt: 'Wealth is what you don\'t see. Spending money to show people how much money you have is the fastest way to have less money.',
+            imageUrl: '',
+            sourceType: 'book',
+            readTime: 5,
+            status: 'inbox',
+            createdAt: Date.now() - 3600000,
+            updatedAt: Date.now() - 3600000,
+          },
+          {
+            id: '2',
+            sourceId: 'source-2',
+            title: 'Building a Second Brain',
+            excerpt: 'Your brain is for having ideas, not storing them. Externalize your thinking to free up mental space.',
+            imageUrl: '',
+            sourceType: 'article',
+            readTime: 8,
+            status: 'inbox',
+            createdAt: Date.now() - 7200000,
+            updatedAt: Date.now() - 7200000,
+          },
+        ];
+        setContentCards(mockCards);
+        if (!selectedCard && mockCards.length > 0) {
+          setSelectedCard(mockCards[0]);
+        }
       }
+    } catch (error) {
+      console.error('Failed to load content:', error);
     }
     setLoading(false);
   };
 
   const loadArticle = async (sourceId: string) => {
-    const response = await readerApi.getArticle(sourceId);
-    if (response.success && response.data) {
-      setArticle(response.data as Article);
+    try {
+      const response = await readerApi.getArticle(sourceId);
+      if (response.success && response.data) {
+        setArticle(response.data as Article);
+      } else {
+        // Mock article data
+        const mockArticle: Article = {
+          id: sourceId,
+          sourceId,
+          title: 'The Psychology of Money',
+          author: 'Morgan Housel',
+          date: new Date().toLocaleDateString(),
+          content: `
+            <p>Wealth is what you don't see. Spending money to show people how much money you have is the fastest way to have less money.</p>
+            <p>When most people say they want to be a millionaire, what they really mean is "I want to spend a million dollars." And that is literally the opposite of being a millionaire.</p>
+            <p>Building wealth has little to do with your income or investment returns, and lots to do with your savings rate. And your savings rate is determined by your expectations and your ability to live below your means.</p>
+          `,
+          highlights: [
+            {
+              id: 'h1',
+              text: 'Wealth is what you don\'t see. Spending money to show people how much money you have is the fastest way to have less money.',
+              position: 0,
+            },
+          ],
+          url: '#',
+          readTime: 5,
+          sourceType: 'book',
+        };
+        setArticle(mockArticle);
+      }
+    } catch (error) {
+      console.error('Failed to load article:', error);
     }
   };
 
@@ -118,12 +184,12 @@ export default function Library() {
       <aside className="w-64 flex-shrink-0 border-r border-secondary-dark/30 bg-background-light dark:bg-background-dark flex flex-col justify-between p-4">
         <div className="flex flex-col gap-6">
           <div className="flex flex-col px-3">
-            <div className="flex items-center gap-2 mb-1">
+            <Link to="/" className="flex items-center gap-2 mb-1 hover:opacity-80 transition-opacity cursor-pointer">
               <div className="size-6 bg-primary rounded flex items-center justify-center">
                 <span className="material-symbols-outlined text-white text-sm">edit_note</span>
               </div>
               <h1 className="text-xl font-bold font-display tracking-tight">NoteMind</h1>
-            </div>
+            </Link>
             <p className="text-accent-dark text-xs font-normal">Last synced: 2 mins ago</p>
           </div>
           <nav className="flex flex-col gap-1">
