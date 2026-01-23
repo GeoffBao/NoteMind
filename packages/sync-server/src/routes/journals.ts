@@ -91,6 +91,55 @@ router.get('/daily/:date', async (req: Request, res: Response) => {
   }
 });
 
+// GET /api/journals/timeline - 时间线：日期范围内所有 daily journals（含 blocks），Logseq 式上下滚动
+router.get('/timeline', async (req: Request, res: Response) => {
+  try {
+    const { startDate, endDate, limit = 60 } = req.query;
+    const db = getDatabase();
+
+    const end = (endDate as string) || new Date().toISOString().split('T')[0];
+    const start = (startDate as string) || (() => {
+      const d = new Date(end);
+      d.setDate(d.getDate() - 30);
+      return d.toISOString().split('T')[0];
+    })();
+
+    const journals = db.getJournals({
+      journalType: 'daily',
+      startDate: start,
+      endDate: end,
+      limit: Number(limit),
+      offset: 0,
+    });
+
+    const timeline = journals.map((j: any) => {
+      const blocks = db.getBlocksByPage(j.id);
+      const linkedSources = db.getJournalLinkedSources(j.id);
+      const linkedHighlights = db.getJournalLinkedHighlights(j.id);
+      return {
+        date: j.journalDate,
+        journal: {
+          id: j.id,
+          title: j.title,
+          slug: j.slug,
+          journalDate: j.journalDate,
+          journalType: j.journalType,
+          createdAt: j.createdAt instanceof Date ? j.createdAt.getTime() : j.createdAt,
+          updatedAt: j.updatedAt instanceof Date ? j.updatedAt.getTime() : j.updatedAt,
+          blocks: blocks || [],
+          linkedSources: linkedSources || [],
+          linkedHighlights: linkedHighlights || [],
+        },
+      };
+    });
+
+    res.json({ success: true, data: timeline });
+  } catch (error) {
+    console.error('Error fetching journal timeline:', error);
+    res.status(500).json({ success: false, error: 'Failed to fetch timeline' });
+  }
+});
+
 // GET /api/journals/:id - 获取Journal详情
 router.get('/:id', async (req: Request, res: Response) => {
   try {

@@ -126,6 +126,7 @@ import dailyReviewRouter from './routes/daily-review.js';
 import journalsRouter from './routes/journals.js';
 import whiteboardRouter from './routes/whiteboard.js';
 import graphRouter from './routes/graph.js';
+import tasksRouter from './routes/tasks.js';
 
 app.use('/api/library', libraryRouter);
 app.use('/api/reader', readerRouter);
@@ -133,6 +134,7 @@ app.use('/api/daily-review', dailyReviewRouter);
 app.use('/api/journals', journalsRouter);
 app.use('/api/whiteboard', whiteboardRouter);
 app.use('/api/graph', graphRouter);
+app.use('/api/tasks', tasksRouter);
 
 app.get('/health', (req, res) => {
   res.json({ status: 'ok', clients: clients.size });

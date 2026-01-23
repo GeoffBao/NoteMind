@@ -84,6 +84,12 @@ export const libraryApi = {
       body: JSON.stringify(data),
     }),
 
+  addContent: (data: { url: string; title?: string; excerpt?: string; imageUrl?: string; sourceType?: string }) =>
+    request('/api/library/content', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    }),
+
   updateContentStatus: (id: string, status: 'inbox' | 'later' | 'archive') =>
     request(`/api/library/content/${id}/status`, {
       method: 'PUT',
@@ -156,6 +162,13 @@ export const journalsApi = {
     return request(`/api/journals?${query.toString()}`);
   },
   getDaily: (date: string) => request(`/api/journals/daily/${date}`),
+  getTimeline: (params?: { startDate?: string; endDate?: string; limit?: number }) => {
+    const q = new URLSearchParams();
+    if (params?.startDate) q.set('startDate', params.startDate);
+    if (params?.endDate) q.set('endDate', params.endDate);
+    if (params?.limit) q.set('limit', String(params.limit));
+    return request<{ date: string; journal: any }[]>(`/api/journals/timeline?${q.toString()}`);
+  },
   getById: (id: string) => request(`/api/journals/${id}`),
   create: (data: { title: string; slug?: string; journalDate: string; journalType: 'daily' | 'weekly' | 'project' | 'custom'; metadata?: any }) =>
     request('/api/journals', { method: 'POST', body: JSON.stringify(data) }),
@@ -180,6 +193,34 @@ export interface GraphEdge {
   target: string;
   value?: number;
 }
+
+// Tasks API (Craft-style)
+export interface Task {
+  id: string;
+  title: string;
+  dueDate: string | null;
+  completed: boolean;
+  metadata?: Record<string, unknown>;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export const tasksApi = {
+  getList: (params?: { filter?: 'inbox' | 'today' | 'upcoming' | 'all'; includeCompleted?: boolean; limit?: number; offset?: number }) => {
+    const q = new URLSearchParams();
+    if (params?.filter) q.set('filter', params.filter);
+    if (params?.includeCompleted) q.set('includeCompleted', '1');
+    if (params?.limit) q.set('limit', String(params.limit));
+    if (params?.offset) q.set('offset', String(params.offset));
+    return request<Task[]>(`/api/tasks?${q.toString()}`);
+  },
+  getById: (id: string) => request<Task>(`/api/tasks/${id}`),
+  create: (data: { title: string; dueDate?: string | null; completed?: boolean }) =>
+    request<Task>('/api/tasks', { method: 'POST', body: JSON.stringify(data) }),
+  update: (id: string, data: Partial<{ title: string; dueDate: string | null; completed: boolean }>) =>
+    request<Task>(`/api/tasks/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  delete: (id: string) => request(`/api/tasks/${id}`, { method: 'DELETE' }),
+};
 
 export const graphApi = {
   getGraph: (params?: { includeJournals?: boolean; includeNotes?: boolean }) => {

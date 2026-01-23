@@ -200,7 +200,7 @@ export default function Home() {
         id: '1',
         title: 'Tuesday, Oct 24th, 2023',
         timeAgo: '2 hours ago',
-        href: '/notes?page=oct-24-2023',
+        href: '/journal?page=oct-24-2023',
         notes: [
           { id: '1', type: 'text', content: 'Review morning standup...', title: 'Block' },
           { id: '2', type: 'text', content: 'Project Alpha notes...', title: 'Block' },
@@ -210,7 +210,7 @@ export default function Home() {
         id: '2',
         title: 'The Psychology of Money',
         timeAgo: '5 hours ago',
-        href: '/library',
+        href: '/inbox',
         notes: [
           { id: '1', type: 'text', content: 'Wealth is what you don\'t see...', title: 'Highlight' },
           { id: '2', type: 'text', content: 'Building wealth has little...', title: 'Highlight' },
@@ -220,7 +220,7 @@ export default function Home() {
         id: '3',
         title: 'AI Agents in Daily Productivity',
         timeAgo: 'Yesterday',
-        href: '/library',
+        href: '/inbox',
         notes: [
           { id: '1', type: 'link', content: 'https://example.com/ai-agents', title: 'Article' },
         ],

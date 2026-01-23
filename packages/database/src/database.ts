@@ -419,6 +419,45 @@ export class NoteMindDatabase {
       .run(status, Date.now(), id);
   }
 
+  /** Add inbox item from URL: create source + content card. No auto-tag. */
+  addContentFromUrl(
+    url: string,
+    opts?: { title?: string; excerpt?: string; imageUrl?: string; sourceType?: string }
+  ): any {
+    const u = (url || '').toLowerCase();
+    let type: 'article' | 'video' | 'youtube' = 'article';
+    if (u.includes('youtube.com') || u.includes('youtu.be')) type = 'youtube';
+    else if (u.includes('vimeo.com') || u.includes('video')) type = 'video';
+
+    const sourceType = opts?.sourceType ?? (type === 'youtube' ? 'youtube' : type === 'video' ? 'video' : 'article');
+    let title = opts?.title;
+    if (!title) {
+      try {
+        title = new URL(url).hostname.replace(/^www\./, '') || 'Untitled';
+      } catch {
+        title = 'Untitled';
+      }
+    }
+
+    const source = this.createSource({
+      type: type === 'youtube' ? 'youtube' : type === 'video' ? 'video' : 'article',
+      title,
+      url,
+      metadata: { sourceType },
+    });
+
+    const card = this.createContentCard({
+      sourceId: source.id,
+      title,
+      excerpt: opts?.excerpt || '',
+      imageUrl: opts?.imageUrl || '',
+      sourceType,
+      readTime: 0,
+      status: 'inbox',
+    });
+    return card;
+  }
+
   // RSS Feeds operations
   createRssFeed(data: { name: string; url: string; iconColor?: string; metadata?: any }) {
     const now = Date.now();
@@ -1038,6 +1077,112 @@ export class NoteMindDatabase {
       createdAt: row.created_at,
       updatedAt: row.updated_at,
     }));
+  }
+
+  // Task operations (Craft-style: Inbox / Today / Upcoming / All)
+  createTask(data: { title: string; dueDate?: string | null; completed?: boolean; metadata?: any }): any {
+    const now = Date.now();
+    const id = this.generateId();
+    this.db
+      .prepare(
+        `INSERT INTO tasks (id, title, due_date, completed, metadata, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?)`
+      )
+      .run(
+        id,
+        data.title,
+        data.dueDate ?? null,
+        data.completed ? 1 : 0,
+        JSON.stringify(data.metadata ?? {}),
+        now,
+        now
+      );
+    return this.getTask(id);
+  }
+
+  getTask(id: string): any {
+    const row = this.db.prepare('SELECT * FROM tasks WHERE id = ?').get(id) as any;
+    if (!row) return null;
+    return {
+      id: row.id,
+      title: row.title,
+      dueDate: row.due_date,
+      completed: Boolean(row.completed),
+      metadata: row.metadata ? JSON.parse(row.metadata) : {},
+      createdAt: row.created_at,
+      updatedAt: row.updated_at,
+    };
+  }
+
+  getTasks(params: {
+    filter?: 'inbox' | 'today' | 'upcoming' | 'all';
+    includeCompleted?: boolean;
+    limit?: number;
+    offset?: number;
+  } = {}): any[] {
+    const { filter = 'all', includeCompleted = false, limit = 200, offset = 0 } = params;
+    const today = new Date().toISOString().split('T')[0];
+
+    let query = 'SELECT * FROM tasks WHERE 1=1';
+    const values: any[] = [];
+
+    if (!includeCompleted) {
+      query += ' AND completed = 0';
+    }
+    if (filter === 'inbox') {
+      query += ' AND due_date IS NULL';
+    } else if (filter === 'today') {
+      query += ' AND due_date = ?';
+      values.push(today);
+    } else if (filter === 'upcoming') {
+      query += ' AND due_date > ?';
+      values.push(today);
+    }
+    query += ' ORDER BY due_date ASC, created_at DESC LIMIT ? OFFSET ?';
+    values.push(limit, offset);
+
+    const rows = this.db.prepare(query).all(...values) as any[];
+    return rows.map((row) => ({
+      id: row.id,
+      title: row.title,
+      dueDate: row.due_date,
+      completed: Boolean(row.completed),
+      metadata: row.metadata ? JSON.parse(row.metadata) : {},
+      createdAt: row.created_at,
+      updatedAt: row.updated_at,
+    }));
+  }
+
+  updateTask(id: string, updates: { title?: string; dueDate?: string | null; completed?: boolean; metadata?: any }): any {
+    const t = this.getTask(id);
+    if (!t) return null;
+    const setClauses: string[] = [];
+    const values: any[] = [];
+    if (updates.title !== undefined) {
+      setClauses.push('title = ?');
+      values.push(updates.title);
+    }
+    if (updates.dueDate !== undefined) {
+      setClauses.push('due_date = ?');
+      values.push(updates.dueDate);
+    }
+    if (updates.completed !== undefined) {
+      setClauses.push('completed = ?');
+      values.push(updates.completed ? 1 : 0);
+    }
+    if (updates.metadata !== undefined) {
+      setClauses.push('metadata = ?');
+      values.push(JSON.stringify(updates.metadata));
+    }
+    if (setClauses.length === 0) return t;
+    setClauses.push('updated_at = ?');
+    values.push(Date.now(), id);
+    this.db.prepare(`UPDATE tasks SET ${setClauses.join(', ')} WHERE id = ?`).run(...values);
+    return this.getTask(id);
+  }
+
+  deleteTask(id: string): void {
+    this.db.prepare('DELETE FROM tasks WHERE id = ?').run(id);
   }
 
   close(): void {

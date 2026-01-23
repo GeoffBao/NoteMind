@@ -9,15 +9,15 @@ interface LayoutProps {
 export default function Layout({ children }: LayoutProps) {
   const location = useLocation();
   const isHome = location.pathname === '/';
-  const isNotes = location.pathname === '/notes' || location.pathname.startsWith('/notes/');
-  const isLibrary = location.pathname === '/library';
-  const isDailyReview = location.pathname === '/daily-review';
+  const isJournal = location.pathname === '/journal' || location.pathname.startsWith('/journal/');
+  const isInbox = location.pathname === '/inbox';
+  const isRecall = location.pathname === '/recall';
   const isBoard = location.pathname.startsWith('/board/');
-  const isJournals = location.pathname.startsWith('/journals');
+  const isTasks = location.pathname.startsWith('/tasks');
   const isGraph = location.pathname === '/graph';
 
   // These pages use full-screen layout, no main Layout needed
-  if (isHome || isNotes || isLibrary || isDailyReview || isBoard || isJournals || isGraph) {
+  if (isHome || isJournal || isInbox || isRecall || isBoard || isTasks || isGraph) {
     return <>{children}</>;
   }
 

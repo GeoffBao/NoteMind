@@ -32,7 +32,7 @@ export default function JournalSidebar({
 
   const handleToday = () => {
     const today = new Date().toISOString().split('T')[0];
-    navigate(`/journals/daily/${today}`);
+    navigate(`/journal/daily/${today}`);
   };
 
   const formatDateDisplay = (dateStr: string) => {
@@ -70,7 +70,7 @@ export default function JournalSidebar({
         <div>
           <h1 className="text-sm font-bold leading-tight">NoteMind</h1>
           <p className="text-[10px] text-slate-500 dark:text-[#9db8a6] uppercase tracking-wider font-semibold">
-            Journals
+            Journal
           </p>
         </div>
       </div>
@@ -124,7 +124,7 @@ export default function JournalSidebar({
               .map((date) => (
                 <button
                   key={date}
-                  onClick={() => navigate(`/journals/daily/${date}`)}
+                  onClick={() => navigate(`/journal/daily/${date}`)}
                   className={cn(
                     'w-full flex items-center gap-3 px-3 py-1.5 rounded-lg text-sm text-left transition-colors',
                     selectedDate === date
@@ -148,7 +148,7 @@ export default function JournalSidebar({
           className="w-full flex items-center justify-center gap-2 py-2 px-4 bg-primary text-background-dark text-sm font-bold rounded-lg hover:opacity-90 transition-opacity"
         >
           <span className="material-symbols-outlined text-lg">add</span>
-          New Journal
+          New entry
         </Button>
         <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
           <span className="material-symbols-outlined cursor-pointer hover:text-primary">settings</span>

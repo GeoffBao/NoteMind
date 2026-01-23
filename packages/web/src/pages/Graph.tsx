@@ -35,22 +35,22 @@ export default function Graph() {
     const node = nodes.find((n) => n.id === nodeId);
     if (!node) return;
     if (node.type === 'journal') {
-      navigate('/journals');
+      navigate('/journal');
       return;
     }
     if (node.type === 'note') {
-      navigate('/notes');
+      navigate('/journal');
       return;
     }
     if (node.type === 'source') {
-      navigate('/library');
+      navigate('/inbox');
       return;
     }
     if (node.type === 'creation') {
       navigate('/');
       return;
     }
-    navigate('/notes');
+    navigate('/journal');
   };
 
   return (

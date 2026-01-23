@@ -32,7 +32,7 @@ interface Stats {
   lastReviewDate: string;
 }
 
-export default function DailyReview() {
+export default function Recall() {
   const navigate = useNavigate();
   const [reviews, setReviews] = useState<Review[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -52,7 +52,6 @@ export default function DailyReview() {
       if (response.success && response.data) {
         setReviews((response.data as any).reviews || []);
       } else {
-        // Mock data for development
         const mockReviews: Review[] = [
           {
             id: 'review-1',
@@ -107,7 +106,6 @@ export default function DailyReview() {
       if (response.success && response.data) {
         setStats(response.data as Stats);
       } else {
-        // Mock stats
         setStats({
           totalHighlights: 1248,
           totalHighlightsChange: 12,
@@ -129,28 +127,23 @@ export default function DailyReview() {
     try {
       const response = await dailyReviewApi.performAction(currentReview.id, action);
       if (response.success) {
-        // 移动到下一个
         if (currentIndex < reviews.length - 1) {
           setCurrentIndex(currentIndex + 1);
         } else {
-          // 完成所有回顾
           alert('今日回顾完成！');
-          navigate('/library');
+          navigate('/inbox');
         }
-        // 重新加载列表
         loadTodayReviews();
       } else {
-        // Even if API fails, move to next for demo
         if (currentIndex < reviews.length - 1) {
           setCurrentIndex(currentIndex + 1);
         } else {
           alert('今日回顾完成！');
-          navigate('/library');
+          navigate('/inbox');
         }
       }
     } catch (error) {
       console.error('Failed to perform action:', error);
-      // Move to next even on error for demo
       if (currentIndex < reviews.length - 1) {
         setCurrentIndex(currentIndex + 1);
       }
@@ -165,7 +158,6 @@ export default function DailyReview() {
     <div className="flex flex-col h-screen overflow-hidden bg-background-light dark:bg-background-dark text-gray-900 dark:text-white transition-colors duration-200">
       <ModuleNavBar />
       <div className="flex flex-1 min-h-0">
-      {/* Sidebar Navigation - YouMind style, no harsh lines */}
       <aside className="w-64 flex-shrink-0 bg-gray-50/50 dark:bg-gray-900/50 flex flex-col h-full overflow-hidden">
         <div className="flex flex-col gap-6 flex-1 overflow-y-auto min-h-0 p-4">
           <div className="flex flex-col px-3 flex-shrink-0">
@@ -186,24 +178,24 @@ export default function DailyReview() {
               <p className="text-sm font-medium">Recent</p>
             </button>
             <button
-              onClick={() => navigate('/library')}
+              onClick={() => navigate('/inbox')}
               className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-secondary-dark/10 dark:hover:bg-secondary-dark/50 transition-colors"
             >
               <span className="material-symbols-outlined text-gray-600 dark:text-white">auto_stories</span>
               <p className="text-sm font-medium">Reading List</p>
             </button>
             <button
+              onClick={() => navigate('/recall')}
               className="flex items-center gap-3 px-3 py-2 rounded-lg bg-primary/10 dark:bg-secondary-dark text-primary dark:text-white"
             >
               <span className="material-symbols-outlined fill-icon">calendar_today</span>
-              <p className="text-sm font-medium">Daily Review</p>
+              <p className="text-sm font-medium">Recall</p>
             </button>
             <button className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-secondary-dark/10 dark:hover:bg-secondary-dark/50 transition-colors">
               <span className="material-symbols-outlined text-gray-600 dark:text-white">stylus_note</span>
               <p className="text-sm font-medium">Highlights</p>
             </button>
           </nav>
-          {/* Stats Section */}
           {stats && (
             <div className="mt-4 flex flex-col gap-3 px-3">
               <p className="text-[10px] uppercase tracking-widest text-accent-dark font-bold">Performance</p>
@@ -243,14 +235,12 @@ export default function DailyReview() {
         </div>
       </aside>
 
-      {/* Main Content Area */}
       <main className="flex-1 overflow-y-auto flex flex-col items-center justify-center p-8 relative">
         <div className="absolute inset-0 opacity-40 pointer-events-none bg-[radial-gradient(#e6e0db_1px,transparent_1px)] [background-size:20px_20px] dark:bg-[radial-gradient(#3d2e1f_1px,transparent_1px)]" />
         <div className="w-full max-w-3xl flex flex-col gap-8 relative z-10">
-          {/* Progress Header */}
           <div className="flex flex-col gap-3 w-full max-w-xl mx-auto">
             <div className="flex gap-6 justify-between items-end">
-              <h2 className="text-2xl font-bold font-display text-gray-900 dark:text-white">Daily Review</h2>
+              <h2 className="text-2xl font-bold font-display text-gray-900 dark:text-white">Recall</h2>
               <p className="text-gray-900 dark:text-accent-dark text-sm font-medium">
                 {currentIndex + 1} of {reviews.length} Highlights
               </p>
@@ -263,7 +253,6 @@ export default function DailyReview() {
             </p>
           </div>
 
-          {/* Card */}
           {loading ? (
             <div className="text-center text-accent-dark">Loading...</div>
           ) : currentReview ? (
@@ -293,7 +282,6 @@ export default function DailyReview() {
                       </p>
                     </div>
                   </div>
-                  {/* Button Group */}
                   <div className="mt-10 flex flex-wrap gap-3">
                     <Button
                       onClick={() => handleAction('discard')}
@@ -327,7 +315,6 @@ export default function DailyReview() {
             <div className="text-center text-accent-dark">No reviews for today</div>
           )}
 
-          {/* Footer Navigation */}
           {reviews.length > 0 && (
             <div className="flex justify-center items-center gap-10 text-accent-dark">
               <button

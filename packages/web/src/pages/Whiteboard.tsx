@@ -38,16 +38,16 @@ export default function Whiteboard() {
     (card: WhiteboardCard) => {
       if (card.type === 'source' && card.subType === 'journal') {
         const date = card.payload?.journalDate as string | undefined;
-        if (date) navigate(`/journals/daily/${date}`);
-        else navigate(`/journals`);
+        if (date) navigate(`/journal?date=${date}`);
+        else navigate(`/journal`);
         return;
       }
       if (card.type === 'source') {
-        navigate(`/library`);
+        navigate(`/inbox`);
         return;
       }
       if (card.type === 'note') {
-        navigate(`/notes`);
+        navigate(`/journal`);
         return;
       }
       if (card.type === 'creation') {

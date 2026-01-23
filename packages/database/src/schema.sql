@@ -437,3 +437,16 @@ CREATE INDEX IF NOT EXISTS idx_journal_highlights_journal ON journal_highlights(
 CREATE INDEX IF NOT EXISTS idx_journal_highlights_highlight ON journal_highlights(highlight_id);
 CREATE INDEX IF NOT EXISTS idx_pages_journal_date ON pages(journal_date);
 CREATE INDEX IF NOT EXISTS idx_pages_journal_type ON pages(journal_type);
+
+-- Tasks table (Craft-style: Inbox / Today / Upcoming / All)
+CREATE TABLE IF NOT EXISTS tasks (
+  id TEXT PRIMARY KEY,
+  title TEXT NOT NULL,
+  due_date TEXT,
+  completed INTEGER NOT NULL DEFAULT 0,
+  metadata TEXT,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_tasks_due_date ON tasks(due_date);
+CREATE INDEX IF NOT EXISTS idx_tasks_completed ON tasks(completed);

@@ -27,10 +27,10 @@ export default function JournalHeader({ date, title }: JournalHeaderProps) {
         </Link>
         <div className="flex items-center gap-1 text-slate-400 dark:text-[#9db8a6] text-sm font-medium">
           <Link
-            to="/journals"
+            to="/journal"
             className="hover:text-primary transition-colors"
           >
-            Journals
+            Journal
           </Link>
           <span className="text-xs">/</span>
           <span className="text-slate-900 dark:text-white">{formatDate(date)}</span>

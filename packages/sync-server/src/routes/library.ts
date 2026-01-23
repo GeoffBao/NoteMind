@@ -123,6 +123,28 @@ router.post('/rss-feeds', async (req: Request, res: Response) => {
   }
 });
 
+// POST /api/library/content - Add content from URL (Inbox "Add Content")
+router.post('/content', async (req: Request, res: Response) => {
+  try {
+    const { url, title, excerpt, imageUrl, sourceType } = req.body;
+    if (!url || typeof url !== 'string' || !url.trim()) {
+      res.status(400).json({ success: false, error: 'url is required' });
+      return;
+    }
+    const db = getDatabase();
+    const card = db.addContentFromUrl(url.trim(), {
+      title: title?.trim(),
+      excerpt: excerpt?.trim(),
+      imageUrl: imageUrl?.trim(),
+      sourceType: sourceType?.trim(),
+    });
+    res.json({ success: true, data: card });
+  } catch (error) {
+    console.error('Error adding content:', error);
+    res.status(500).json({ success: false, error: 'Failed to add content' });
+  }
+});
+
 // PUT /api/library/content/:id/status - 更新内容状态
 router.put('/content/:id/status', async (req: Request, res: Response) => {
   try {
